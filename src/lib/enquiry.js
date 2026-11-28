@@ -1,16 +1,14 @@
 /**
- * Sends an enquiry straight to the business, with no email app or WhatsApp
- * screen in between.
+ * Enquiry delivery.
  *
- *  1. Email:    Web3Forms (https://web3forms.com) delivers the form to the inbox
- *               linked to VITE_WEB3FORMS_KEY. That key is designed to be public.
- *  2. WhatsApp: our Vercel function /api/whatsapp forwards it to the owner's
- *               WhatsApp. Its CallMeBot key stays on the server.
- *
- * The visitor chooses one channel per send (two buttons on the form).
- * Keys are set in Vercel → Settings → Environment Variables (see .env.example).
+ *  - Email: sent automatically through Web3Forms (https://web3forms.com) to the
+ *    inbox linked to VITE_WEB3FORMS_KEY (set in Vercel → Settings →
+ *    Environment Variables; the key is designed to be public).
+ *  - WhatsApp: opens WhatsApp with the enquiry already typed; the visitor
+ *    presses send there. (Automatic WhatsApp sending would need Meta's paid
+ *    WhatsApp Business API.)
  */
-import { company } from '../data/site';
+import { company, contact } from '../data/site';
 
 const WEB3FORMS_KEY = import.meta.env.VITE_WEB3FORMS_KEY;
 const TIMEOUT_MS = 12000;
@@ -22,7 +20,8 @@ const fetchWithTimeout = (url, options) => {
   return fetch(url, { ...options, signal: ctrl.signal }).finally(() => clearTimeout(timer));
 };
 
-const sendEmail = async (d) => {
+/** Sends the enquiry to our inbox. Throws if delivery fails. */
+export async function sendEnquiryEmail(d) {
   if (!WEB3FORMS_KEY) throw new Error('Email is not configured (VITE_WEB3FORMS_KEY missing)');
   const res = await fetchWithTimeout('https://api.web3forms.com/submit', {
     method: 'POST',
@@ -42,21 +41,19 @@ const sendEmail = async (d) => {
   });
   const json = await res.json().catch(() => ({}));
   if (!res.ok || json.success === false) throw new Error(json.message || `Email failed (${res.status})`);
-};
+}
 
-const sendWhatsApp = async (d) => {
-  const res = await fetchWithTimeout('/api/whatsapp', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(d),
-  });
-  if (!res.ok) throw new Error(`WhatsApp failed (${res.status})`);
-};
-
-/**
- * Sends the enquiry through the channel the visitor picked.
- * channel: 'email' | 'whatsapp'. Throws if delivery fails.
- */
-export function sendEnquiry(d, channel) {
-  return channel === 'whatsapp' ? sendWhatsApp(d) : sendEmail(d);
+/** WhatsApp link with the enquiry pre-typed (opens the app / WhatsApp Web). */
+export function whatsappEnquiryUrl(d) {
+  const text = [
+    `Hello ${company.name}, I'd like a quote.`,
+    '',
+    `Name: ${d.name}`,
+    `Email: ${d.email}`,
+    `Phone: ${d.phone || '-'}`,
+    `Service: ${d.service || '-'}`,
+    '',
+    d.message,
+  ].join('\n');
+  return `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(text)}`;
 }

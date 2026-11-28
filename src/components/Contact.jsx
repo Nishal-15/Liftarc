@@ -3,7 +3,7 @@ import { m, AnimatePresence } from 'framer-motion';
 import { Phone, Mail, MapPin, Clock, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import { company, contact, enquiryOptions } from '../data/site';
 import { reveal } from '../lib/utils';
-import { sendEnquiry } from '../lib/enquiry';
+import { sendEnquiryEmail, whatsappEnquiryUrl } from '../lib/enquiry';
 import WhatsAppIcon from './WhatsAppIcon';
 import './contact.css';
 
@@ -75,23 +75,36 @@ export default function Contact() {
 
   const whatsappHref = `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(`Hello ${company.name}, I would like a quote.`)}`;
 
-  // Sends straight to our email OR WhatsApp (whichever button was pressed),
-  // shows success, then clears the form
+  // Show the success message, then bring back an empty form
+  const finish = (sent) => {
+    if (pdf) downloadPdf(sent).catch(() => {});
+    setStatus('success');
+    resetTimer.current = window.setTimeout(() => {
+      setData(EMPTY);
+      setStatus('idle');
+    }, RESET_AFTER_MS);
+  };
+
+  // Email button: sends automatically to our inbox.
+  // WhatsApp button: opens WhatsApp with the enquiry typed in (visitor presses send).
   const onSubmit = async (e) => {
     e.preventDefault();
     if (status === 'sending') return;
     const via = e.nativeEvent.submitter?.value === 'whatsapp' ? 'whatsapp' : 'email';
-    setChannel(via);
-    setStatus('sending');
     const sent = { ...data };
+    setChannel(via);
+
+    if (via === 'whatsapp') {
+      // Opened right away (no await before it) so pop-up blockers allow it
+      window.open(whatsappEnquiryUrl(sent), '_blank', 'noopener');
+      finish(sent);
+      return;
+    }
+
+    setStatus('sending');
     try {
-      await sendEnquiry(sent, via);
-      if (pdf) downloadPdf(sent).catch(() => {});
-      setStatus('success');
-      resetTimer.current = window.setTimeout(() => {
-        setData(EMPTY);
-        setStatus('idle');
-      }, RESET_AFTER_MS);
+      await sendEnquiryEmail(sent);
+      finish(sent);
     } catch {
       setStatus('error'); // details stay in the form so nothing is lost
     }
@@ -206,13 +219,11 @@ export default function Contact() {
                 disabled={status === 'sending'}
                 aria-describedby="form-help"
               >
-                {status === 'sending' && channel === 'whatsapp'
-                  ? <><Loader2 size={18} className="spin" aria-hidden="true" /> Sending…</>
-                  : <><WhatsAppIcon size={18} /> Send via WhatsApp</>}
+<WhatsAppIcon size={18} /> Send via WhatsApp
               </button>
             </div>
             <p className="form__help" id="form-help">
-              Pick one: your enquiry goes straight to our team by email or WhatsApp.
+              Email sends your enquiry straight to our inbox. WhatsApp opens with your enquiry typed in; just press send.
             </p>
 
             <div aria-live="polite">
@@ -220,8 +231,8 @@ export default function Contact() {
                 <p className="form__status form__status--error">
                   <AlertCircle size={18} aria-hidden="true" />
                   <span>
-                    Sorry, we couldn't send that by {channel === 'whatsapp' ? 'WhatsApp' : 'email'} right now.
-                    Your details are still here: try the other button, or call us on{' '}
+                    Sorry, we couldn't send that by email right now.
+                    Your details are still here: try Send via WhatsApp, or call us on{' '}
                     <a href={contact.phoneHref}>{contact.phoneDisplay}</a>.
                   </span>
                 </p>
@@ -247,10 +258,17 @@ export default function Contact() {
                   >
                     <CheckCircle2 size={44} aria-hidden="true" />
                   </m.span>
-                  <p className="form__success-title">Enquiry sent successfully</p>
-                  <p className="form__success-text">
-                    Sent to our {channel === 'whatsapp' ? 'WhatsApp' : 'email'}. Thank you! Our team will get back to you soon.
-                  </p>
+                  {channel === 'whatsapp' ? (
+                    <>
+                      <p className="form__success-title">WhatsApp is ready</p>
+                      <p className="form__success-text">Your enquiry is typed in. Press send in WhatsApp to reach us.</p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="form__success-title">Enquiry sent successfully</p>
+                      <p className="form__success-text">Thank you! Our team will get back to you soon.</p>
+                    </>
+                  )}
                 </m.div>
               )}
             </AnimatePresence>
