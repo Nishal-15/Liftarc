@@ -1,179 +1,195 @@
-import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useEffect, useRef, useState } from 'react';
+import { m, AnimatePresence } from 'framer-motion';
+import { ArrowRight, X } from 'lucide-react';
+import { projects, projectRows, equipment, photo } from '../data/site';
+import { reveal } from '../lib/utils';
+import './projects.css';
 
-const projects = [
-    {
-        title: "Metal Storage Bin",
-        category: "Storage Bins",
-        image: "/images/12.jpeg",
-        description: "Durable industrial storage bin designed for heavy-duty applications and organized warehousing."
-    },
-    {
-        title: "Heavy Structural Seams",
-        category: "Structural Fabrication",
-        image: "/images/structural_bg.png",
-        description: "Large-scale structural steel frameworks engineered for maximum load-bearing capacity."
-    },
-    {
-        title: "Industrial Safety Gates",
-        category: "Safety Systems",
-        image: "/images/10.jpeg",
-        description: "Robust industrial-grade safety gates providing critical protection for restricted factory zones."
-    },
-    {
-        title: "Clean-Arc TIG Welding",
-        category: "Precision Welding",
-        image: "/images/mig_bg.png",
-        description: "High-precision TIG welding for clean, high-strength joints in stainless steel assemblies."
-    },
-    {
-        title: "Component Storage Bins",
-        category: "Storage Bins",
-        image: "/images/7.jpeg",
-        description: "Organized storage solutions for small to medium-sized industrial components and hardware."
-    },
-    {
-        title: "Precision MS Clamps",
-        category: "Clamps & Fixtures",
-        image: "/images/5.jpeg",
-        description: "High-strength Mild Steel clamps designed for heavy-duty industrial fastening and structural support."
-    },
-    {
-        title: "Industrial Work Table",
-        category: "Workplace Solutions",
-        image: "/images/9.jpeg", 
-        description: "Sturdy, ergonomic workbenches built to withstand high-intensity engineering environments."
-    },
-    {
-        title: "Electrical Control Panel",
-        category: "Control Systems",
-        image: "/images/8.jpeg",
-        description: "Custom-engineered electrical control panels for complex power management systems."
-    },
-    {
-        title: "Precision Impellers",
-        category: "Mechanical Parts",
-        image: "/images/4.jpeg",
-        description: "Advanced mechanical impellers manufactured for superior fluid dynamics in industrial pumps."
-    },
-    {
-        title: "VCB Spare Parts",
-        category: "Electrical",
-        image: "/images/2.jpeg",
-        description: "Essential high-voltage components for Vacuum Circuit Breakers and industrial switchgear."
-    },
-    {
-        title: "Sheet Metal Assembly",
-        category: "Precision Engineering",
-        image: "/images/3.jpeg",
-        description: "Intricate sheet metal fabrication including high-precision bending and structural assembly."
-    },
-    {
-        title: "Custom Machine Frame",
-        category: "SPM Specialist",
-        image: "/images/1.jpeg",
-        description: "Bespoke structural foundations for Special Purpose Machines and industrial equipment."
-    }
-];
+const SIZES = '(min-width: 992px) 400px, (min-width: 640px) 50vw, 100vw';
 
-const Projects = () => {
-    const [filter, setFilter] = React.useState('All');
-    const categories = ['All', ...new Set(projects.map(p => p.category))];
-    
-    const filteredProjects = filter === 'All' 
-        ? projects 
-        : projects.filter(p => p.category === filter);
+/* ── Product card (corporate: photo on top, text below on white) ─────── */
+function ProductCard({ project, index = 0, onOpen }) {
+  const img = photo(project.photo);
+  return (
+    <m.li
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, delay: Math.min(index, 8) * 0.04 }}
+    >
+      <button
+        type="button"
+        className="prod"
+        onClick={() => onOpen(project)}
+        aria-label={`${project.title}: ${project.category}. View details`}
+      >
+        <span className="prod__media">
+          <img
+            src={img.src}
+            srcSet={img.srcSet}
+            sizes={SIZES}
+            width={img.width}
+            height={img.height}
+            alt={project.alt}
+            loading="lazy"
+            decoding="async"
+            style={{ objectPosition: project.position }}
+          />
+        </span>
+        <span className="prod__body">
+          <span className="label prod__cat">{project.category}</span>
+          <span className="prod__title">{project.title}</span>
+          <span className="prod__desc">{project.description}</span>
+          <span className="prod__more" aria-hidden="true">
+            View details <ArrowRight size={16} />
+          </span>
+        </span>
+      </button>
+    </m.li>
+  );
+}
 
-    return (
-        <section id="projects" className="light-theme" style={{ backgroundColor: 'var(--light-bg2)' }}>
-            <div className="container">
-                <div className="row mb-5 align-items-end">
-                    <div className="col-lg-6" data-aos="fade-right">
-                        <span className="section-tag">OUR PORTFOLIO</span>
-                        <h2 className="section-title">INDUSTRIAL <span className="text-accent" style={{ fontStyle: 'italic', fontFamily: 'var(--font-heading)' }}>PROJECTS</span></h2>
-                    </div>
-                    <div className="col-lg-6 text-lg-end" data-aos="fade-left">
-                        <div className="d-flex flex-wrap justify-content-lg-end gap-3 mt-4 mt-lg-0">
-                            {categories.map((cat) => (
-                                <button 
-                                    key={cat}
-                                    onClick={() => setFilter(cat)}
-                                    className={`filter-btn ${filter === cat ? 'active' : ''}`}
-                                    style={{
-                                        background: 'transparent',
-                                        border: 'none',
-                                        color: filter === cat ? 'var(--accent)' : 'var(--light-text)',
-                                        fontFamily: 'var(--font-tag)',
-                                        fontSize: '0.65rem',
-                                        letterSpacing: '0.2em',
-                                        textTransform: 'uppercase',
-                                        padding: '5px 10px',
-                                        position: 'relative',
-                                        transition: 'all 0.3s ease',
-                                        fontWeight: filter === cat ? '700' : '400',
-                                        opacity: filter === cat ? 1 : 0.6
-                                    }}
-                                >
-                                    {cat}
-                                    {filter === cat && (
-                                        <motion.div 
-                                            layoutId="activeFilter"
-                                            className="position-absolute bottom-0 start-0 w-100" 
-                                            style={{ height: '2px', backgroundColor: 'var(--accent)' }}
-                                        />
-                                    )}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-                </div>
+/* ── Accessible dialog shell (focus, Escape, scroll lock, focus trap) ── */
+function Dialog({ label, onClose, className = '', children }) {
+  const ref = useRef(null);
 
-                <div className="row g-2">
-                    <AnimatePresence mode="popLayout">
-                        {filteredProjects.map((project, index) => (
-                            <motion.div 
-                                layout
-                                initial={{ opacity: 0, scale: 0.9 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                exit={{ opacity: 0, scale: 0.9 }}
-                                transition={{ duration: 0.4 }}
-                                key={project.title} 
-                                className="col-md-6 col-lg-3"
-                            >
-                            <div className="project-item position-relative overflow-hidden" style={{ height: '400px', cursor: 'pointer' }}>
-                                <img src={project.image} alt={project.title} className="w-100 h-100 object-fit-cover transition-all duration-700" style={{ filter: 'grayscale(100%) brightness(0.5)' }} />
-                                <div className="project-overlay position-absolute top-0 start-0 w-100 h-100 p-4 d-flex flex-column justify-content-end" style={{ 
-                                    background: 'linear-gradient(to top, rgba(15,23,42,0.95) 0%, rgba(15,23,42,0.4) 50%, transparent 100%)',
-                                    transition: 'background 0.4s ease'
-                                }}>
-                                    <span className="text-uppercase mb-1" style={{ fontSize: '0.62rem', letterSpacing: '0.35em', fontFamily: 'var(--font-tag)', fontWeight: 800, color: '#fff', textShadow: '0 2px 4px rgba(0,0,0,1)', opacity: 1 }}>{project.category}</span>
-                                    <h4 className="text-uppercase m-0" style={{ fontFamily: 'var(--font-heading)', fontSize: '0.92rem', fontWeight: 700, letterSpacing: '0.15em', textShadow: '0 2px 12px rgba(0,0,0,1)', color: '#fff', opacity: 1 }}>{project.title}</h4>
-                                    <div className="project-desc mt-3 text-light" style={{ maxHeight: '0', overflow: 'hidden', transition: 'max-height 0.4s ease, opacity 0.4s ease', opacity: 0, fontSize: '0.75rem', fontWeight: 300, fontFamily: 'var(--font-body)', lineHeight: 1.6 }}>
-                                        {project.description}
-                                    </div>
-                                </div>
-                            </div>
-                        </motion.div>
-                    ))}
-                </AnimatePresence>
-                </div>
-            </div>
+  useEffect(() => {
+    const prevFocus = document.activeElement;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    ref.current?.querySelector('[data-autofocus]')?.focus();
 
-            <style>{`
-                .project-item:hover img {
-                    transform: scale(1.1);
-                    filter: grayscale(20%) brightness(0.7) !important;
-                }
-                .project-item:hover .project-overlay {
-                    background: linear-gradient(to top, var(--accent2) 0%, transparent 100%) !important;
-                }
-                .project-item:hover .project-desc {
-                    max-height: 100px !important;
-                    opacity: 1 !important;
-                }
-            `}</style>
-        </section>
-    );
-};
+    const onKey = (e) => {
+      if (e.key === 'Escape') { e.stopPropagation(); onClose(); }
+      if (e.key !== 'Tab' || !ref.current) return;
+      const f = ref.current.querySelectorAll('button, a[href], [tabindex]:not([tabindex="-1"])');
+      if (!f.length) return;
+      const first = f[0];
+      const last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
+    const node = ref.current;
+    node?.addEventListener('keydown', onKey);
+    return () => {
+      node?.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prevOverflow;
+      prevFocus?.focus?.();
+    };
+  }, [onClose]);
 
-export default Projects;
+  return (
+    <m.div
+      ref={ref}
+      className={`dialog ${className}`}
+      role="dialog"
+      aria-modal="true"
+      aria-label={label}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.25 }}
+      onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      {children}
+    </m.div>
+  );
+}
+
+/* ── Section ──────────────────────────────────────────────────────────── */
+export default function Projects() {
+  const [selected, setSelected] = useState(null);
+  const [tab, setTab] = useState('All');
+
+  // Filter tabs come from the groups in projectRows (src/data/site.js)
+  const byId = Object.fromEntries(projects.map((p) => [p.id, p]));
+  const groups = projectRows.map((r) => ({ title: r.title, items: r.ids.map((id) => byId[id]).filter(Boolean) }));
+  const tabs = ['All', ...groups.map((g) => g.title)];
+  const shown = tab === 'All' ? groups.flatMap((g) => g.items) : groups.find((g) => g.title === tab)?.items ?? [];
+
+  return (
+    <section id="products" className="section projects" aria-labelledby="projects-title">
+      <div className="container">
+        <m.div className="section-head section-head--split" {...reveal}>
+          <div>
+            <p className="label">Our products</p>
+            <h2 id="projects-title">Built in our <span className="accent">workshop</span></h2>
+            <p>Every piece below was fabricated on our shop floor in Coimbatore.</p>
+          </div>
+          <div className="tabs" role="group" aria-label="Filter products">
+            {tabs.map((t) => (
+              <button
+                key={t}
+                type="button"
+                className={`tab ${tab === t ? 'is-active' : ''}`}
+                aria-pressed={tab === t}
+                onClick={() => setTab(t)}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+        </m.div>
+
+        {/* Re-keyed on tab change so the cards fade in fresh */}
+        <ul className="prod-grid" key={tab}>
+          {shown.map((p, i) => <ProductCard key={p.id} project={p} index={i} onOpen={setSelected} />)}
+        </ul>
+
+        {/* Equipment we supply (from the original Products section) */}
+        <m.div className="equipment" {...reveal}>
+          <h3 className="equipment__title">Equipment we supply</h3>
+          <ul className="equipment__grid">
+            {equipment.map((e) => (
+              <li key={e.title} className="ecard">
+                <span className="label">{e.tag}</span>
+                <h4 className="ecard__title">{e.title}</h4>
+                <p className="ecard__desc">{e.desc}</p>
+              </li>
+            ))}
+          </ul>
+        </m.div>
+      </div>
+
+      {/* Product detail */}
+      <AnimatePresence>
+        {selected && (
+          <Dialog label={selected.title} className="dialog--detail" onClose={() => setSelected(null)}>
+            <m.article
+              className="detail"
+              initial={{ y: 24, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 24, opacity: 0 }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <div className="detail__media">
+                {(() => {
+                  const img = photo(selected.photo);
+                  return (
+                    <img
+                      src={img.srcSet.split(', ').pop().split(' ')[0]}
+                      width={img.width}
+                      height={img.height}
+                      alt={selected.alt}
+                      style={{ objectPosition: selected.position }}
+                    />
+                  );
+                })()}
+                <button type="button" className="icon-btn detail__close" onClick={() => setSelected(null)} aria-label="Close product" data-autofocus>
+                  <X size={20} />
+                </button>
+              </div>
+              <div className="detail__body">
+                <p className="label">{selected.category}</p>
+                <h3 className="detail__title">{selected.title}</h3>
+                <p className="detail__desc">{selected.description}</p>
+                <a href="#contact" className="btn btn--primary" onClick={() => setSelected(null)}>
+                  Request a similar job <ArrowRight size={18} aria-hidden="true" />
+                </a>
+              </div>
+            </m.article>
+          </Dialog>
+        )}
+      </AnimatePresence>
+    </section>
+  );
+}

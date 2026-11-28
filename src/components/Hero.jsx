@@ -1,157 +1,165 @@
-import React, { useState, useEffect } from 'react';
-import { motion, useMotionValue, useSpring, useTransform, animate } from 'framer-motion';
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import {
+  m, animate, useScroll, useSpring, useTransform, useMotionValue,
+  useMotionValueEvent, useReducedMotion,
+} from 'framer-motion';
+import { ArrowRight } from 'lucide-react';
+import { hero, stats } from '../data/site';
+import { pad2 } from '../lib/utils';
+import './hero.css';
 
-const Counter = ({ value, duration = 2 }) => {
-    const count = useMotionValue(0);
-    const rounded = useTransform(count, (latest) => Math.round(latest));
+// three.js scene, loaded as its own chunk
+const MachineCanvas = lazy(() => import('./machine/MachineCanvas'));
 
-    useEffect(() => {
-        const controls = animate(count, value, { duration });
-        return controls.stop;
-    }, [value, duration]);
+/**
+ * Number that counts up once when the site opens: it starts as soon as the
+ * intro finishes (or immediately if there is no intro) and is independent of
+ * scrolling. Reduced motion shows the final value straight away.
+ */
+function OpenNumber({ from = 0, value, plain, delay = 0 }) {
+  const reduce = useReducedMotion();
+  const v = useMotionValue(reduce ? value : from);
+  const text = useTransform(v, (x) => (plain ? String(Math.round(x)) : Math.round(x).toLocaleString('en-IN')));
 
-    return <motion.span>{rounded}</motion.span>;
-};
+  useEffect(() => {
+    if (reduce) return undefined;
+    let controls;
+    const run = () => { controls = animate(v, value, { duration: 2, delay, ease: [0.16, 1, 0.3, 1] }); };
+    if (window.__liftarcIntroDone) run();
+    else window.addEventListener('liftarc:intro-done', run, { once: true });
+    return () => {
+      window.removeEventListener('liftarc:intro-done', run);
+      controls?.stop();
+    };
+  }, [reduce, v, value, delay]);
 
-const Hero = () => {
+  return <m.span>{text}</m.span>;
+}
+
+/**
+ * One build-stage headline. Fades/slides in when its stage starts and out when
+ * the next begins (opacity + transform only). Reduced motion: last stage only.
+ */
+function StageText({ p, i, phase, reduce }) {
+  const phases = hero.phases;
+  const start = phase.at;
+  const end = i < phases.length - 1 ? phases[i + 1].at : 1.01;
+  const f = 0.035; // fade length
+  const first = i === 0;
+  const last = i === phases.length - 1;
+  const opacity = useTransform(
+    p,
+    [start - f, start + f, end - f, end + f],
+    [first ? 1 : 0, 1, 1, last ? 1 : 0],
+  );
+  const y = useTransform(p, [start - f, start + f, end - f, end + f], [first ? 0 : 24, 0, 0, last ? 0 : -24]);
+  if (reduce && !last) return null;
+
   return (
-    <section id="home" className="hero min-vh-100 d-flex position-relative overflow-hidden py-5" 
-      style={{ backgroundColor: '#0f172a' }}
-    >
-      {/* Video Background */}
-      <video 
-        autoPlay 
-        muted 
-        loop 
-        playsInline 
-        className="position-absolute top-0 start-0 w-100 h-100 object-fit-cover"
-        style={{ opacity: 0.4, zIndex: 0 }}
-      >
-        <source src="https://assets.mixkit.co/videos/preview/mixkit-welding-a-metal-piece-in-a-workshop-40010-large.mp4" type="video/mp4" />
-      </video>
+    <m.div className="stage" style={reduce ? undefined : { opacity, y }} aria-hidden="true">
+      <span className="stage__n">{pad2(i + 1)}</span>
+      <div>
+        <p className="stage__title">{phase.title}</p>
+        {phase.cta ? (
+          <a href="#contact" className="stage__text stage__cta" tabIndex={-1}>
+            {phase.text} <ArrowRight size={16} aria-hidden="true" />
+          </a>
+        ) : (
+          <p className="stage__text">{phase.text}</p>
+        )}
+      </div>
+    </m.div>
+  );
+}
 
-      {/* Dark Overlay for Readability */}
-      <div className="position-absolute top-0 start-0 w-100 h-100" style={{ 
-        background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(15, 23, 42, 0.4) 100%)',
-        zIndex: 1 
-      }}></div>
-      {/* Background Gradients Overlay for Depth */}
-      <div className="position-absolute w-100 h-100" style={{ 
-        background: 'linear-gradient(160deg, rgba(15,23,42,0.95) 0%, rgba(15,23,42,0.7) 50%, rgba(15,23,42,0.95) 100%)',
-        zIndex: 1
-      }}></div>
-      
-      <div className="hero-grid position-absolute w-100 h-100" style={{
-        backgroundImage: 'linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px)',
-        backgroundSize: '100px 100px',
-        maskImage: 'radial-gradient(ellipse 80% 80% at 50% 50%, black 20%, transparent 100%)',
-        zIndex: 1
-      }}></div>
+/*
+ * Hero: clean corporate stage (light grid background) on a tall,
+ * sticky stage. Scrolling through it builds the mask making machine from a
+ * blueprint to a running line, and the key numbers count up.
+ */
+export default function Hero() {
+  const ref = useRef(null);
+  const reduce = useReducedMotion();
 
-      <div className="container position-relative py-5 pt-lg-5 hero-container-main" style={{ zIndex: 5, paddingTop: '180px' }}>
-        <div className="row align-items-center">
-          <div className="col-lg-8" data-aos="fade-up" data-aos-duration="1200">
-            {/* Tag removed as requested (Precision Engineering Since 2016) */}
-            
-            <motion.h1 
-              initial={{ y: 50, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: 0.7, duration: 1.2, ease: "easeOut" }}
-              className="display-1 fw-bold text-light mb-4" 
-              style={{ fontFamily: 'var(--font-heading)', fontSize: 'clamp(3rem, 10vw, 6.5rem)', fontWeight: 700, lineHeight: 1.1, letterSpacing: '0.02em' }}
-            >
-              LIFT ARC<br/>
-              <span className="text-accent" style={{ fontStyle: 'italic', fontFamily: 'var(--font-heading)' }}>INDUSTRIES.</span> <br/>
-              <span className="fs-1 fw-bold opacity-75 d-block mt-3" style={{ fontSize: '2.2rem', letterSpacing: '0.15em', color: 'var(--logo-green)', fontFamily: 'var(--font-tag)', fontWeight: 200 }}>PRECISION FABRICATION.</span>
-            </motion.h1>
-            <p className="text-accent small text-uppercase mt-n3 mb-4" style={{ fontFamily: 'var(--font-tag)', letterSpacing: '0.45em', opacity: 0.9, fontSize: '0.65rem', fontWeight: 200 }}>"Crafted with precision, built with passion"</p>
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
+  const smoothP = useSpring(scrollYProgress, { stiffness: 120, damping: 28, mass: 0.4 });
+  const still = useMotionValue(1);
+  const p = reduce ? still : smoothP;
 
-            <motion.p 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 0.8 }}
-              transition={{ delay: 1.5, duration: 1.5 }}
-              className="fs-6 text-light mb-5 ps-3 border-start border-accent py-2" 
-              style={{ maxWidth: '550px', lineHeight: 2.0, fontFamily: 'var(--font-body)', fontWeight: 300 }}
-            >
-              Engineering next-generation structural solutions with high-precision TIG/MIG welding, specialized SPM fabrication, and advanced industrial job-work for global manufacturing standards.
-            </motion.p>
+  const bar = useTransform(p, [0, 1], [0, 1]);
+  const hint = useTransform(p, [0, 0.04], [1, 0]);
 
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 1.8, duration: 0.8 }}
-              className="d-flex flex-wrap gap-4 align-items-center"
-            >
-              <a href="#contact" className="btn-primary-custom">
-                Get a Custom Quote
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ transition: 'transform 0.3s ease' }}><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+  const [phase, setPhase] = useState(reduce ? hero.phases.length - 1 : 0);
+  useMotionValueEvent(p, 'change', (v) => {
+    let i = 0;
+    hero.phases.forEach((ph, k) => { if (v >= ph.at) i = k; });
+    if (i !== phase) setPhase(i);
+  });
+
+  return (
+    <section id="home" ref={ref} className={`hero ${reduce ? 'hero--static' : ''}`} aria-labelledby="hero-title">
+      <div className="hero__stage">
+        {/* Light engineering-grid background (CSS only) */}
+        <div className="hero__grid-bg" aria-hidden="true" />
+
+        <div className="container hero__grid">
+          {/* ── Copy (renders immediately for a fast first paint) ── */}
+          <div className="hero__copy">
+            <p className="hero__tagline">{hero.tagline}</p>
+            <h1 id="hero-title" className="hero__title">
+              {hero.title.map((line, i) => (
+                <span className={`hero__line ${i === hero.accentLine ? 'accent' : ''}`} key={line}>{line}</span>
+              ))}
+            </h1>
+            <p className="hero__sub">{hero.subtext}</p>
+            <div className="hero__ctas">
+              <a href="#contact" className="btn btn--primary btn--lg">
+                Get a Quote <ArrowRight size={18} aria-hidden="true" />
               </a>
-              <a href="#services" className="btn-outline-custom">
-                Explore Services
-              </a>
-            </motion.div>
+              <a href="#products" className="btn btn--outline btn--lg">Our products</a>
+            </div>
+
+            {/* Key numbers: count up once when the site opens */}
+            <dl className="hero__stats">
+              {stats.filter((s) => s.verified).map((s, i) => (
+                <div key={s.label} className="hero__stat">
+                  <dt className="hero__stat-label">{s.label}</dt>
+                  <dd className="hero__stat-value">
+                    <OpenNumber from={s.from} value={s.value} plain={s.plain} delay={0.15 * i} />
+                    {s.suffix && <span className="accent">{s.suffix}</span>}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          {/* ── 3D machine build ── */}
+          <div className="hero__visual">
+            {/* Fallback holds the same space, so nothing moves when the 3D chunk arrives */}
+            <Suspense fallback={<div className="machine-wrap" />}>
+              <MachineCanvas progress={p} reduced={!!reduce} />
+            </Suspense>
+            {/* Build-stage story: one large headline per stage (AVIR-style) */}
+            <div className="stages">
+              <p className="stages__machine">{hero.machine.name} · <span>{hero.machine.note}</span></p>
+              <div className="stages__track" aria-live="polite">
+                {hero.phases.map((ph, i) => (
+                  <StageText key={ph.label} p={p} i={i} phase={ph} reduce={!!reduce} />
+                ))}
+                <span className="visually-hidden">Stage {phase + 1} of {hero.phases.length}: {hero.phases[phase].title}</span>
+              </div>
+              <span className="stages__bar" aria-hidden="true"><m.i style={{ scaleX: bar }} /></span>
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Decorative Large Background Text/Number */}
-      <div className="hero-number position-absolute" style={{
-        fontFamily: 'var(--font-display)',
-        fontStyle: 'italic',
-        fontSize: '30vw',
-        fontWeight: 400,
-        color: 'rgba(255, 255, 255, 0.015)',
-        right: '-10%',
-        bottom: '-10%',
-        lineHeight: 1,
-        pointerEvents: 'none',
-        userSelect: 'none',
-        zIndex: 0,
-        letterSpacing: '0.05em'
-      }}>
-        ARC
+        {!reduce && (
+          <m.div className="hero__hint" style={{ opacity: hint }} aria-hidden="true">
+            <span>Scroll to build</span>
+            <i />
+          </m.div>
+        )}
       </div>
-
-      {/* Stats Quick Grid */}
-      <div className="position-absolute d-none d-lg-flex" style={{ bottom: '80px', right: '5%', gap: '60px', zIndex: 10 }}>
-        <div className="text-end" data-aos="fade-in" data-aos-delay="2200">
-          <div className="fs-1 text-light" style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontWeight: 900, lineHeight: 1, fontSize: '3rem' }}><Counter value={500} /><span style={{ fontStyle: 'normal', color: '#00AEEF' }}>+</span></div>
-          <div className="text-light text-uppercase" style={{ fontSize: '0.58rem', letterSpacing: '0.35em', marginTop: '8px', opacity: 0.7, fontFamily: 'var(--font-tag)', fontWeight: 200 }}>Projects Delivered</div>
-        </div>
-        <div className="text-end" data-aos="fade-in" data-aos-delay="2400">
-          <div className="fs-1 text-light" style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontWeight: 900, lineHeight: 1, fontSize: '3rem' }}><Counter value={9} /><span style={{ fontStyle: 'normal', color: '#00AEEF' }}>+</span></div>
-          <div className="text-light text-uppercase" style={{ fontSize: '0.58rem', letterSpacing: '0.35em', marginTop: '8px', opacity: 0.7, fontFamily: 'var(--font-tag)', fontWeight: 200 }}>Years Expertise</div>
-        </div>
-        <div className="text-end" data-aos="fade-in" data-aos-delay="2600">
-          <div className="fs-1 text-light" style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontWeight: 900, lineHeight: 1, fontSize: '3rem' }}><Counter value={98} /><span style={{ fontStyle: 'normal', color: '#00AEEF' }}>%</span></div>
-          <div className="text-light text-uppercase" style={{ fontSize: '0.58rem', letterSpacing: '0.35em', marginTop: '8px', opacity: 0.7, fontFamily: 'var(--font-tag)', fontWeight: 200 }}>Client Loyalty</div>
-        </div>
-      </div>
-
-      <div className="scroll-indicator d-none d-lg-flex position-absolute" style={{ bottom: '50px', left: '50%', transform: 'translateX(-50%)', flexDirection: 'column', alignItems: 'center', opacity: 0.5 }}>
-        <span className="text-muted text-uppercase py-2" style={{ fontSize: '0.65rem', letterSpacing: '0.3em' }}>SCROLL</span>
-        <div className="scroll-line" style={{ width: '1px', height: '60px', background: 'linear-gradient(var(--logo-red), transparent)', animation: 'scrollPulse 2.5s infinite' }}></div>
-      </div>
-
-      <style>{`
-        @keyframes scrollPulse {
-          0% { transform: scaleY(0); transform-origin: top; }
-          50% { transform: scaleY(1); transform-origin: top; }
-          51% { transform: scaleY(1); transform-origin: bottom; }
-          100% { transform: scaleY(0); transform-origin: bottom; }
-        }
-        @media (max-width: 991px) {
-          .hero-container-main {
-            padding-top: 240px !important;
-          }
-          .display-1 {
-            font-size: 3.5rem !important;
-            margin-top: 20px;
-          }
-        }
-      `}</style>
     </section>
   );
-};
-
-export default Hero;
+}

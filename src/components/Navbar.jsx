@@ -1,210 +1,121 @@
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, ChevronRight } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { m, useScroll, AnimatePresence } from 'framer-motion';
+import { Menu, X, ArrowRight } from 'lucide-react';
+import { company, nav } from '../data/site';
+import './navbar.css';
 
-const Navbar = () => {
-    const [scrolled, setScrolled] = useState(false);
-    const [isMenuOpen, setIsMenuOpen] = useState(false);
+/**
+ * Fixed header. The logo is larger than before and drops the tagline
+ * (uses /logo-mark.png). On scroll, the background fades in and the logo scales
+ * down slightly; both use opacity/transform only, so nothing shifts.
+ */
+export default function Navbar() {
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState('#home');
+  const { scrollYProgress } = useScroll();
 
-    useEffect(() => {
-        const handleScroll = () => {
-            setScrolled(window.scrollY > 50);
-        };
-        window.addEventListener('scroll', handleScroll);
-        return () => window.removeEventListener('scroll', handleScroll);
-    }, []);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
-    const navLinks = [
-        { name: 'Home', href: '#home' },
-        { name: 'About', href: '#aboutus' },
-        { name: 'Services', href: '#services' },
-        { name: 'Projects', href: '#projects' },
-        { name: 'Contact', href: '#contact' }
-    ];
-
-    return (
-        <nav 
-            className={`navbar navbar-expand-lg fixed-top transition-all duration-500 ${scrolled ? 'nav-scrolled' : ''}`} 
-            style={{ 
-                backgroundColor: scrolled ? 'rgba(15, 23, 42, 0.98)' : 'rgba(15, 23, 42, 0.95)',
-                backdropFilter: 'blur(15px)',
-                borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-                transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
-                width: '100%',
-                maxWidth: '100%',
-                top: '0',
-                left: '0',
-                right: '0',
-                borderRadius: '0',
-                padding: scrolled ? '10px 0' : '20px 0',
-                boxShadow: scrolled ? '0 10px 30px rgba(0, 0, 0, 0.3)' : 'none',
-                zIndex: 1000
-            }}
-        >
-            <div className="container">
-                <a className="navbar-brand d-flex align-items-center" href="#" style={{ textDecoration: 'none' }}>
-                    <img 
-                        src="/logo.png" 
-                        alt="Lift Arc Logo" 
-                        className="navbar-logo" 
-                        style={{ 
-                            height: scrolled ? '45px' : '55px', 
-                            width: 'auto', 
-                            objectFit: 'contain',
-                            transition: 'all 0.3s ease' 
-                        }} 
-                    />
-                </a>
-
-                {/* Mobile Toggle Button */}
-                <button 
-                    className="d-lg-none border-0 bg-transparent text-light p-2"
-                    onClick={() => setIsMenuOpen(!isMenuOpen)}
-                    style={{ outline: 'none' }}
-                >
-                    {isMenuOpen ? <X size={28} /> : <Menu size={28} />}
-                </button>
-
-                {/* Desktop Menu */}
-                <div className="collapse navbar-collapse justify-content-end d-none d-lg-block">
-                    <ul className="navbar-nav align-items-center gap-4">
-                        {navLinks.map((link) => (
-                            <li key={link.name} className="nav-item">
-                                <a 
-                                    className="nav-link text-uppercase px-0 py-2 position-relative custom-nav-link" 
-                                    href={link.href}
-                                    style={{ 
-                                        color: '#ffffff', 
-                                        fontSize: '0.65rem', 
-                                        letterSpacing: '0.28em', 
-                                        opacity: 0.8,
-                                        fontFamily: 'var(--font-tag)',
-                                        fontWeight: 600
-                                    }}
-                                >
-                                    {link.name}
-                                </a>
-                            </li>
-                        ))}
-                        <li className="nav-item ms-4">
-                            <a 
-                                className="btn-primary-custom" 
-                                href="#contact" 
-                                style={{ 
-                                    fontSize: '0.62rem', 
-                                    padding: '12px 24px', 
-                                    letterSpacing: '0.2em'
-                                }}
-                            >
-                                Get a Quote
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-
-            {/* Mobile Menu Overlay */}
-            <AnimatePresence>
-                {isMenuOpen && (
-                    <motion.div
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: '100vh' }}
-                        exit={{ opacity: 0, height: 0 }}
-                        transition={{ duration: 0.4, ease: "easeInOut" }}
-                        className="position-fixed w-100 start-0 d-lg-none"
-                        style={{ 
-                            top: scrolled ? '65px' : '95px', 
-                            backgroundColor: 'rgba(15, 23, 42, 0.98)',
-                            backdropFilter: 'blur(20px)',
-                            zIndex: 999,
-                            overflow: 'hidden',
-                            borderTop: '1px solid rgba(255,255,255,0.1)'
-                        }}
-                    >
-                        <div className="container py-5">
-                            <ul className="list-unstyled d-flex flex-column gap-4">
-                                {navLinks.map((link, i) => (
-                                    <motion.li 
-                                        key={link.name}
-                                        initial={{ x: -20, opacity: 0 }}
-                                        animate={{ x: 0, opacity: 1 }}
-                                        transition={{ delay: 0.1 * i }}
-                                    >
-                                        <a 
-                                            href={link.href}
-                                            onClick={() => setIsMenuOpen(false)}
-                                            className="text-light text-decoration-none d-flex align-items-center justify-content-between text-uppercase"
-                                            style={{ 
-                                                fontSize: '1.4rem', 
-                                                fontFamily: 'var(--font-heading)',
-                                                letterSpacing: '0.1em',
-                                                fontWeight: 600
-                                            }}
-                                        >
-                                            {link.name}
-                                            <ChevronRight className="text-accent" size={20} />
-                                        </a>
-                                    </motion.li>
-                                ))}
-                                <motion.li
-                                    initial={{ y: 20, opacity: 0 }}
-                                    animate={{ y: 0, opacity: 1 }}
-                                    transition={{ delay: 0.5 }}
-                                    className="mt-4"
-                                >
-                                    <a 
-                                        href="#contact" 
-                                        onClick={() => setIsMenuOpen(false)}
-                                        className="btn-primary-custom w-100 justify-content-center py-3"
-                                        style={{ fontSize: '0.75rem', letterSpacing: '0.25em' }}
-                                    >
-                                        REQUEST QUOTE
-                                    </a>
-                                </motion.li>
-                            </ul>
-
-                            <div className="mt-5 pt-5 border-top border-white/5 text-center">
-                                <p className="text-muted small text-uppercase letter-spacing-widest">Connect with us</p>
-                                <div className="d-flex justify-content-center gap-4 mt-3">
-                                    <span className="text-light opacity-50">FB</span>
-                                    <span className="text-light opacity-50">LN</span>
-                                    <span className="text-light opacity-50">IN</span>
-                                </div>
-                            </div>
-                        </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-
-            <style>{`
-                .custom-nav-link::after {
-                    content: '';
-                    position: absolute;
-                    bottom: 0;
-                    left: 0;
-                    width: 0;
-                    height: 2px;
-                    background-color: var(--accent);
-                    transition: width 0.3s ease;
-                }
-                .custom-nav-link:hover {
-                    color: var(--accent) !important;
-                    opacity: 1 !important;
-                }
-                .custom-nav-link:hover::after {
-                    width: 100%;
-                }
-                .nav-scrolled {
-                    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-                }
-                @media (max-width: 991px) {
-                    .navbar-brand img {
-                        height: 40px !important;
-                    }
-                }
-            `}</style>
-        </nav>
+  // Highlight the nav item of the section currently in view. Sections below the
+  // hero load later (separate chunk), so observe again when they are ready.
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(`#${e.target.id}`)),
+      { rootMargin: '-45% 0px -50% 0px' },
     );
-};
+    const observeAll = () => nav.forEach((n) => {
+      const el = document.querySelector(n.href);
+      if (el) io.observe(el);
+    });
+    observeAll();
+    window.addEventListener('liftarc:sections-ready', observeAll);
+    return () => {
+      window.removeEventListener('liftarc:sections-ready', observeAll);
+      io.disconnect();
+    };
+  }, []);
 
-export default Navbar;
+  // Close the mobile menu with Escape; lock page scroll while it is open.
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+    };
+  }, [open]);
+
+  return (
+    <header className={`nav ${scrolled ? 'nav--scrolled' : ''} ${open ? 'nav--open' : ''}`}>
+      <m.div className="nav__progress" style={{ scaleX: scrollYProgress }} aria-hidden="true" />
+      <div className="container nav__inner">
+        <a href="#home" className="nav__logo" aria-label={`${company.name}, back to top`}>
+          <img src={company.logo} width={company.logoWidth} height={company.logoHeight} alt={company.name} />
+        </a>
+
+        <nav className="nav__links" aria-label="Main">
+          {nav.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              className={`nav__link ${active === link.href ? 'is-active' : ''}`}
+              aria-current={active === link.href ? 'true' : undefined}
+            >
+              {link.name}
+            </a>
+          ))}
+          <a href="#contact" className="btn btn--primary btn--sm">Get a Quote</a>
+        </nav>
+
+        <button
+          type="button"
+          className="nav__toggle"
+          aria-expanded={open}
+          aria-controls="mobile-menu"
+          aria-label={open ? 'Close menu' : 'Open menu'}
+          onClick={() => setOpen((v) => !v)}
+        >
+          {open ? <X size={26} /> : <Menu size={26} />}
+        </button>
+      </div>
+
+      <AnimatePresence>
+        {open && (
+          <m.nav
+            id="mobile-menu"
+            className="nav__mobile"
+            aria-label="Mobile"
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <ul className="container">
+              {nav.map((link) => (
+                <li key={link.href}>
+                  <a href={link.href} onClick={() => setOpen(false)}>
+                    {link.name}
+                    <ArrowRight size={18} aria-hidden="true" />
+                  </a>
+                </li>
+              ))}
+              <li>
+                <a href="#contact" className="btn btn--primary btn--block" onClick={() => setOpen(false)}>
+                  Get a Quote
+                </a>
+              </li>
+            </ul>
+          </m.nav>
+        )}
+      </AnimatePresence>
+    </header>
+  );
+}

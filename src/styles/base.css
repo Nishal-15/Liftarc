@@ -1,0 +1,154 @@
+/* ============================================================================
+   Base styles: reset, typography, shared components (buttons, labels).
+   Colors come from tokens.css.
+   ============================================================================ */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--header-h);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  line-height: 1.65;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; }
+ul, ol { list-style: none; }
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+h2 { font-size: var(--fs-h2); }
+h3 { font-size: var(--fs-h3); letter-spacing: -0.01em; }
+
+::selection { background: var(--accent); color: #fff; }
+
+:focus-visible {
+  outline: 2px solid var(--accent-dark);
+  outline-offset: 3px;
+}
+
+/* Scrollbar: cyan only (red removed) */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 6px; }
+
+/* ── Layout helpers ── */
+.container {
+  width: 100%;
+  max-width: calc(var(--container) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.section { padding-block: var(--section-y); position: relative; }
+.section--alt { background: var(--bg-2); }
+
+.skip-link {
+  position: absolute; left: 16px; top: -100px; z-index: 2000;
+  background: var(--accent-dark); color: var(--on-accent);
+  padding: 10px 16px; font-weight: 600;
+}
+.skip-link:focus { top: 16px; }
+
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* ── Label (small uppercase, letter-spaced, accent) ── */
+.label {
+  font-family: var(--font-display);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--accent-dark);
+}
+
+/* Section heading block */
+.section-head { max-width: 760px; margin-bottom: clamp(32px, 4vw, 56px); }
+.section-head .label { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.section-head .label::before { content: ''; width: 28px; height: 1px; background: currentColor; }
+.section-head p:not(.label) { margin-top: 20px; color: var(--text-muted); font-size: var(--fs-lg); max-width: 60ch; }
+.section-head--split {
+  max-width: none; display: flex; flex-wrap: wrap;
+  align-items: flex-end; justify-content: space-between; gap: 24px;
+}
+.accent { color: var(--accent-dark); } /* readable cyan on white */
+
+/* ── Buttons ── */
+.btn {
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 48px;
+  padding: 14px 28px;
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: var(--radius);
+  transition: transform var(--dur) var(--ease-out), background-color 0.25s ease,
+    border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+  white-space: nowrap;
+}
+.btn svg { transition: transform var(--dur) var(--ease-out); }
+.btn:hover svg { transform: translateX(4px); }
+.btn:active { transform: translateY(1px); }
+
+/* Primary: cyan. Hover stays cyan (lighter), no red. */
+.btn--primary { background: var(--accent-dark); color: var(--on-accent); box-shadow: var(--shadow-sm); }
+.btn--primary:hover {
+  background: var(--brand-blue);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(0, 86, 179, 0.25);
+}
+.btn--outline { border: 1px solid var(--border-strong); color: var(--text); background: var(--bg); }
+.btn--outline:hover { border-color: var(--accent-dark); color: var(--accent-dark); transform: translateY(-2px); }
+.btn--ghost { color: var(--text); padding-inline: 0; }
+.btn--ghost:hover { color: var(--accent-dark); }
+.btn--sm { min-height: 40px; padding: 10px 18px; font-size: var(--fs-xs); }
+.btn--block { width: 100%; }
+@media (max-width: 420px) {
+  .btn { white-space: normal; text-align: center; padding-inline: 20px; }
+}
+
+/* ── Floating WhatsApp button (logo green; slides in after the hero) ── */
+.fab {
+  position: fixed; right: 20px; bottom: 20px; z-index: 900;
+  display: grid; place-items: center;
+  width: 58px; height: 58px; border-radius: 50%;
+  background: var(--brand-green); color: #fff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  opacity: 0; transform: translateY(20px) scale(0.9); pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.45s var(--ease-out);
+}
+.fab--show { opacity: 1; transform: none; pointer-events: auto; }
+.fab:hover { transform: translateY(-2px) scale(1.05); }
+@media (max-width: 640px) { .fab { width: 54px; height: 54px; right: 16px; bottom: 16px; } }
+
+/* ── Reduced motion: stop CSS animations and transitions ── */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

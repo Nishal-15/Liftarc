@@ -1,64 +1,40 @@
-import React, { useEffect, useState } from 'react';
-import AOS from 'aos';
-import { AnimatePresence } from 'framer-motion';
+import React, { Suspense, lazy } from 'react';
+import { LazyMotion, MotionConfig, domAnimation } from 'framer-motion';
+import Intro from './components/Intro';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
-import About from './components/About';
-import Services from './components/Services';
-import Products from './components/Products';
-import WhyChooseUs from './components/WhyChooseUs';
-import Testimonials from './components/Testimonials';
-import Projects from './components/Projects';
-import Contact from './components/Contact';
-import Footer from './components/Footer';
-import Preloader from './components/Preloader';
 
-function App() {
-  const [loading, setLoading] = useState(true);
+// Below-the-fold sections load as separate chunks so the first screen is fast.
+const BelowFold = lazy(() => import('./components/BelowFold'));
+const Footer = lazy(() => import('./components/Footer'));
+const WhatsAppFab = lazy(() => import('./components/WhatsAppFab'));
 
-  useEffect(() => {
-    if (loading) {
-        document.body.style.overflow = 'hidden';
-    } else {
-        document.body.style.overflow = 'auto';
-    }
-  }, [loading]);
-
-  useEffect(() => {
-    AOS.init({
-      duration: 1200,
-      easing: 'ease-in-out-cubic',
-      once: true,
-      offset: 100,
-    });
-
-    const timer = setTimeout(() => {
-        setLoading(false);
-    }, 4000); 
-
-    return () => clearTimeout(timer);
-  }, []);
-
+/**
+ * Page flow: intro → hero (scroll-driven conveyor build + key numbers)
+ * → selected work → what we do → who we are → industries → process → contact.
+ *
+ * LazyMotion loads only the animation features we use (smaller bundle).
+ * MotionConfig reducedMotion="user" turns off transform animations for
+ * visitors who ask for reduced motion in their OS settings.
+ */
+export default function App() {
   return (
-    <div className="App overflow-hidden">
-      <AnimatePresence>
-          {loading && <Preloader />}
-      </AnimatePresence>
-
-      <Navbar />
-      <main>
-        <Hero />
-        <About />
-        <Services />
-        <Products />
-        <Projects />
-        <WhyChooseUs />
-        <Testimonials />
-        <Contact />
-      </main>
-      <Footer />
-    </div>
+    <LazyMotion features={domAnimation} strict>
+      <MotionConfig reducedMotion="user">
+        <a className="skip-link" href="#main">Skip to content</a>
+        <Intro />
+        <Navbar />
+        <main id="main">
+          <Hero />
+          <Suspense fallback={<div style={{ minHeight: '100vh' }} />}>
+            <BelowFold />
+          </Suspense>
+        </main>
+        <Suspense fallback={null}>
+          <Footer />
+          <WhatsAppFab />
+        </Suspense>
+      </MotionConfig>
+    </LazyMotion>
   );
 }
-
-export default App;

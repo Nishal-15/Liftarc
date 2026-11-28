@@ -1,0 +1,92 @@
+/**
+ * ============================================================================
+ *  DESIGN TOKENS: edit colors, fonts and spacing here.
+ * ============================================================================
+ *  Palette = the live site's slate theme + the brand colors from the logo.
+ *  No new brand colors were added. Change a value here and it updates
+ *  everywhere.
+ * ============================================================================
+ */
+
+/* Self-hosted variable fonts (SIL Open Font License 1.1), latin subset. */
+@font-face {
+  font-family: 'Archivo';
+  src: url('/fonts/archivo-var-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/inter-var-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+/* Size-matched fallbacks (measured): text keeps its width while the real
+   fonts load, so nothing re-wraps or shifts when they swap in. */
+@font-face { font-family: 'Archivo Fallback'; src: local('Arial'); size-adjust: 90%; }
+@font-face { font-family: 'Inter Fallback'; src: local('Arial'); size-adjust: 107%; }
+
+:root {
+  /* ── Surfaces: clean corporate (light colours from the original site) ── */
+  --bg: #ffffff;          /* page background                    */
+  --bg-2: #f0f9ff;        /* alternate sections (soft sky blue)  */
+  --bg-3: #e0f2fe;        /* panels, hover fills                 */
+  --bg-intro: #ffffff;    /* intro / logo reveal screen          */
+  --dark: #0f172a;        /* footer + dark accents (live navy)   */
+  --dark-2: #1e293b;
+
+  /* ── Text ── */
+  --text: #0f172a;        /* navy ink                            */
+  --text-muted: #475569;
+  --text-dim: #64748b;    /* small captions; passes AA on white  */
+
+  /* ── Brand (from the logo) ── */
+  --accent: #00AEEF;          /* logo cyan: lines, glows, icons   */
+  --accent-light: #38bdf8;
+  --accent-dark: #007bbd;     /* cyan for text/buttons on white (AA) */
+  --accent-glow: rgba(0, 174, 239, 0.3);
+  --accent-soft: rgba(0, 174, 239, 0.08);
+  --on-accent: #ffffff;       /* text on --accent-dark buttons    */
+  --brand-red: #ED1C24;       /* logo only: NOT used for hovers   */
+  --brand-orange: #F7941D;
+  --brand-green: #00A651;
+  --brand-blue: #0056b3;
+  --steel: #7e8c9a;
+  --steel-dark: #3a4750;
+
+  /* ── Lines ── */
+  --border: rgba(12, 74, 110, 0.1);
+  --border-strong: rgba(12, 74, 110, 0.2);
+  --border-accent: rgba(0, 123, 189, 0.45);
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06), 0 2px 8px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 10px 30px rgba(15, 23, 42, 0.1), 0 2px 6px rgba(15, 23, 42, 0.05);
+  --radius-lg: 14px;
+
+  /* ── Photo treatment (one filter for every project photo) ── */
+  --photo-filter: brightness(1.04) contrast(1.04) saturate(1.02);
+
+  /* ── Typography: one sans for headings/labels, one for body ── */
+  --font-display: 'Archivo', 'Archivo Fallback', system-ui, sans-serif;
+  --font-body: 'Inter', 'Inter Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --fs-xs: 0.75rem;     /* labels              */
+  --fs-sm: 0.875rem;
+  --fs-base: 1rem;
+  --fs-lg: 1.125rem;
+  --fs-h3: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
+  --fs-h2: clamp(2rem, 1.4rem + 3vw, 4rem);
+  --fs-h1: clamp(2.6rem, 1.6rem + 5vw, 6rem);
+  --tracking-label: 0.16em;
+
+  /* ── Layout ── */
+  --container: 1280px;
+  --gutter: clamp(16px, 4vw, 40px);
+  --section-y: clamp(64px, 7vw, 104px);
+  --radius-sm: 2px;
+  --radius: 6px;
+  --header-h: 76px;
+
+  /* ── Motion ── */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur: 0.45s;
+}
