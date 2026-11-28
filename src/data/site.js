@@ -36,7 +36,65 @@ export const contact = {
   mapEmbed:
     'https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d3915.8443905054176!2d77.0466472750426!3d11.050250000000002!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zMTHCsDAzJzAwLjkiTiA3N8KwMDInNTcuMiJF!5e0!3m2!1sen!2sin!4v1715174872658!5m2!1sen!2sin',
   mapLink: 'https://www.google.com/maps?q=11.050250,77.049222',
+  // Structured address + coordinates for search engines (schema.org / geo tags)
+  address: {
+    street: '34P3+C6G, Pothai, Muthalipalayam',
+    locality: 'Coimbatore',
+    region: 'Tamil Nadu',
+    regionCode: 'IN-TN',
+    postalCode: '641407', // TODO(confirm) — same pincode as shown on the site
+    country: 'IN',
+  },
+  geo: { lat: 11.05025, lng: 77.049222 },
+  openingHours: { days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '09:00', closes: '18:00' },
 };
+
+/* ── SEO (search engines + AI assistants) ──────────────────────────────── */
+/**
+ * Used to build the page <head>, structured data, sitemap, robots.txt and
+ * llms.txt at build time (scripts/seo-plugin.mjs).
+ * When you move to your own domain, change siteUrl here and rebuild.
+ */
+export const seo = {
+  siteUrl: 'https://liftarc.vercel.app',
+  title: 'Steel Fabrication & Welding in Coimbatore | Lift Arc Industries',
+  description:
+    'Lift Arc Industries is a steel fabrication and welding company in Coimbatore, Tamil Nadu, since 2016. TIG/MIG welding, structural and sheet metal fabrication, conveyor systems and SPM job work.',
+  ogImage: '/og-image.jpg',
+};
+
+/* ── Frequently asked questions (shown on the page + in structured data) ── */
+/* Only facts already stated elsewhere on the site. Edit freely. */
+export const faqs = [
+  {
+    q: 'What does Lift Arc Industries do?',
+    a: 'Lift Arc Industries is a steel fabrication and welding company in Coimbatore, Tamil Nadu, established in 2016. We offer TIG & MIG welding, structural steel fabrication, precision sheet metal work, conveyor systems, SPM (special purpose machine) job work and industrial arc (MMA) welding.',
+  },
+  {
+    q: 'Where is Lift Arc Industries located?',
+    a: 'Our factory is at 34P3+C6G, Pothai, Muthalipalayam, Coimbatore, Tamil Nadu. We are open Monday to Saturday, 9:00 AM to 6:00 PM IST.',
+  },
+  {
+    q: 'Can you fabricate to my own drawing?',
+    a: 'Yes. Send us your drawing, sample or idea. We review the specifications, suggest materials, and confirm dimensions and tolerances before fabrication.',
+  },
+  {
+    q: 'Which materials do you work with?',
+    a: 'We TIG-weld stainless steel and MIG-weld heavy mild steel sections, and we fabricate sheet metal components and structural steel frameworks.',
+  },
+  {
+    q: 'Do you build frames for special purpose machines?',
+    a: 'Yes. We manufacture custom machine frames and job work for Special Purpose Machines (SPM), including bases for heavy-vibration foundations.',
+  },
+  {
+    q: 'Do you deliver and install?',
+    a: 'We check every part against the drawing, share a quality report, and dispatch to your site, with on-site assembly where needed.',
+  },
+  {
+    q: 'How do I get a quote?',
+    a: 'Use the enquiry form on this page, message us on WhatsApp, call +91 77080 84027, or email liftarc@gmail.com.',
+  },
+];
 
 /**
  * Social profiles. Icons are only shown for entries listed here.
