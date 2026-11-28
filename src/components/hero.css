@@ -1,0 +1,181 @@
+/* ── Hero: clean corporate stage on a tall sticky section ─────────────────
+   The section is 260vh tall; the stage sticks for that distance while the
+   machine builds and the numbers count up.                               */
+.hero { position: relative; height: 260vh; background: var(--bg); }
+.hero__stage {
+  position: sticky; top: 0;
+  height: 100vh; height: 100svh;
+  overflow: hidden; isolation: isolate;
+  display: flex; align-items: stretch;
+}
+.hero--static { height: auto; }
+.hero--static .hero__stage { position: relative; min-height: 100svh; height: auto; }
+
+/* Light background: soft sky-blue fade + faint engineering grid */
+.hero__stage { background: linear-gradient(180deg, var(--bg-2) 0%, var(--bg) 85%); }
+.hero__grid-bg {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(0, 123, 189, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 123, 189, 0.07) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 70% at 70% 45%, #000 30%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 70% 45%, #000 30%, transparent 100%);
+}
+
+.hero__grid {
+  position: relative; width: 100%;
+  display: grid; grid-template-columns: 1fr; gap: 16px;
+  padding-top: calc(var(--header-h) + 20px);
+  padding-bottom: clamp(20px, 3vw, 40px);
+}
+
+/* Tagline from the logo, with the logo's green as the accent bar */
+.hero__tagline {
+  display: inline-flex; align-items: center; gap: 12px;
+  margin-bottom: 18px;
+  font-family: var(--font-display);
+  font-size: var(--fs-xs); font-weight: 700;
+  letter-spacing: var(--tracking-label); text-transform: uppercase;
+  color: var(--text-muted);
+}
+.hero__tagline::before { content: ''; width: 28px; height: 3px; border-radius: 2px; background: var(--brand-green); }
+
+.hero__title {
+  font-size: clamp(2.5rem, 1.4rem + 4.2vw, 5.6rem);
+  font-weight: 800; line-height: 0.98; letter-spacing: -0.035em;
+}
+.hero__line { display: block; }
+.hero__sub { margin-top: 20px; max-width: 50ch; font-size: clamp(1rem, 0.95rem + 0.3vw, 1.15rem); color: var(--text-muted); }
+.hero__ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+
+.btn--lg { min-height: 54px; padding: 16px 32px; }
+
+/* Key numbers */
+.hero__stats {
+  display: flex; flex-wrap: wrap; gap: 14px clamp(28px, 4vw, 60px);
+  margin-top: 34px; padding-top: 20px;
+  border-top: 1px solid var(--border-strong);
+}
+.hero__stat { display: flex; flex-direction: column-reverse; gap: 6px; }
+.hero__stat-value {
+  font-family: var(--font-display); font-weight: 800;
+  font-size: clamp(1.8rem, 1.3rem + 1.4vw, 2.7rem); line-height: 1; letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  min-width: 4ch; /* reserve the final width so counting never shifts the row */
+}
+.hero__stat-label {
+  font-family: var(--font-display); font-size: 0.7rem; font-weight: 600;
+  letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--text-muted);
+}
+
+/* 3D machine area */
+.hero__visual { position: relative; min-height: 0; display: flex; flex-direction: column; }
+/* Studio panel: the machine sits in a clean product-showcase card */
+.hero__visual .machine-wrap {
+  border-radius: var(--radius-lg);
+  background: radial-gradient(ellipse at 50% 40%, #ffffff 0%, var(--bg-2) 60%, var(--bg-3) 100%);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+/* Canvas is taken out of flow so resizing it never shifts the layout */
+.machine-wrap { position: relative; flex: 1 1 auto; min-height: 0; }
+.machine-canvas {
+  position: absolute; inset: 0;
+  display: block; width: 100%; height: 100%;
+  opacity: 0; transition: opacity 0.8s ease;
+}
+.machine-canvas.is-ready { opacity: 1; }
+
+/* Build-stage story under the machine: one large headline per stage */
+.stages { display: grid; gap: 10px; margin-top: 16px; }
+.stages__machine { font-size: var(--fs-xs); color: var(--text-muted); font-family: var(--font-display); font-weight: 600; letter-spacing: 0.04em; }
+.stages__machine span { color: var(--text-dim); font-weight: 400; }
+.stages__track { position: relative; height: 96px; }
+.stage {
+  position: absolute; inset: 0;
+  display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: start;
+}
+.stage__n {
+  font-family: var(--font-display); font-weight: 800;
+  font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.4rem); line-height: 1; color: var(--accent-dark);
+  font-variant-numeric: tabular-nums;
+}
+.stage__title {
+  font-family: var(--font-display); font-weight: 800;
+  font-size: clamp(1.35rem, 1rem + 1.2vw, 2.1rem); line-height: 1.05; letter-spacing: -0.02em;
+}
+.stage__text { margin-top: 8px; font-size: var(--fs-sm); color: var(--text-muted); }
+.stage__cta { display: inline-flex; align-items: center; gap: 6px; color: var(--accent-dark); font-weight: 600; }
+.stage__cta:hover { color: var(--brand-blue); }
+.stages__bar { display: block; height: 2px; background: var(--border-strong); overflow: hidden; }
+.stages__bar i { display: block; height: 100%; background: var(--accent-dark); transform-origin: left; }
+
+.hero__hint {
+  position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  font-family: var(--font-display); font-size: var(--fs-xs);
+  letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--text-dim);
+}
+.hero__hint i { width: 1px; height: 36px; background: var(--accent); transform-origin: top; animation: hint 2.2s var(--ease-out) infinite; }
+@keyframes hint {
+  0% { transform: scaleY(0); opacity: 1; }
+  60% { transform: scaleY(1); opacity: 1; }
+  100% { transform: scaleY(1); opacity: 0; }
+}
+
+/* ── Breakpoints ── */
+@media (min-width: 992px) {
+  .hero__grid { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); align-items: center; gap: 24px; }
+  .hero__visual { height: min(76vh, 680px); }
+}
+@media (max-width: 991px) {
+  .hero { height: 240vh; }
+  .hero__grid { display: flex; flex-direction: column; height: 100%; gap: 10px; }
+  .hero__visual { flex: 1 1 auto; min-height: 200px; }
+  .hero__hint { display: none; }
+  .stages__machine { display: none; }
+  .stages__track { height: 74px; }
+  .hero--static .hero__visual { height: 340px; flex: none; }
+}
+@media (max-width: 640px) {
+  .hero__tagline { font-size: 0.66rem; letter-spacing: 0.1em; margin-bottom: 12px; }
+  .hero__tagline::before { display: none; }
+  .hero__title { font-size: 2.3rem; }
+  .hero__sub { margin-top: 12px; line-height: 1.5; font-size: 0.95rem; }
+  .hero__visual { min-height: 150px; }
+  .stages { gap: 6px; }
+  .stage { gap: 10px; }
+  .stage__n { font-size: 1.3rem; }
+  .stage__title { font-size: 1.1rem; }
+  .stage__text { margin-top: 4px; font-size: 0.8rem; }
+  .stages__track { height: 62px; }
+  .hero__ctas { margin-top: 16px; }
+  /* Buttons side by side on phones (saves a row) */
+  .hero__ctas { flex-wrap: nowrap; gap: 8px; }
+  .hero__ctas .btn--lg { flex: 1 1 0; min-height: 46px; padding: 12px 10px; font-size: 0.78rem; letter-spacing: 0.05em; white-space: nowrap; }
+  .hero__stats { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 8px 20px; margin-top: 18px; padding-top: 12px; }
+  .hero__stat-value { font-size: 1.4rem; }
+  .hero__stat-label { font-size: 0.56rem; letter-spacing: 0.08em; }
+}
+
+/* ── Shorter desktop/laptop screens: scale type and spacing with the height
+   so the whole hero (including the numbers) always fits on the stage ── */
+@media (min-width: 992px) {
+  .hero__title { font-size: min(clamp(2.5rem, 1.4rem + 4.2vw, 5.6rem), 10.5vh); }
+}
+@media (min-width: 992px) and (max-height: 860px) {
+  .hero__grid { padding-top: calc(var(--header-h) + 8px); padding-bottom: 16px; }
+  .hero__tagline { margin-bottom: 12px; }
+  .hero__sub { margin-top: 14px; font-size: 1rem; }
+  .hero__ctas { margin-top: 20px; }
+  .hero__ctas .btn--lg { min-height: 48px; padding: 12px 26px; }
+  .hero__stats { margin-top: 22px; padding-top: 14px; }
+  .hero__stat-value { font-size: min(2.4rem, 5vh); }
+  .hero__visual { height: min(72vh, 600px); }
+  .hero__hint { display: none; }
+}
+@media (min-width: 992px) and (max-height: 700px) {
+  .hero__sub { display: none; }
+}

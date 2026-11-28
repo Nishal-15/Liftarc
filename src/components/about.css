@@ -1,0 +1,43 @@
+.about { background: var(--bg); }
+.about__grid { display: grid; gap: clamp(40px, 6vw, 96px); align-items: center; }
+
+.about__media { position: relative; border-radius: var(--radius-lg); overflow: hidden; aspect-ratio: 4 / 5; box-shadow: var(--shadow-md); }
+.about__media img { width: 100%; height: 100%; object-fit: cover; filter: var(--photo-filter); }
+.about__media figcaption {
+  position: absolute; left: 16px; bottom: 16px;
+  padding: 8px 12px; border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.92); color: var(--text); box-shadow: var(--shadow-sm);
+}
+
+.about__copy .section-head { margin-bottom: 28px; }
+.about__p { color: var(--text-muted); font-size: var(--fs-lg); margin-bottom: 16px; max-width: 60ch; }
+
+.about__features { display: grid; gap: 1px; margin: 36px 0 40px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.about__features li { padding: 22px; background: var(--bg); }
+.about__ftitle { font-size: 1rem; margin-bottom: 6px; }
+.about__features p { font-size: var(--fs-sm); color: var(--text-muted); }
+
+@media (min-width: 560px) { .about__features { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 992px) {
+  .about__grid { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
+}
+
+/* Why choose us */
+.why {
+  display: grid; gap: clamp(32px, 5vw, 80px);
+  margin-top: var(--section-y);
+  padding-top: clamp(48px, 6vw, 80px);
+  border-top: 1px solid var(--border);
+}
+.why__quote { margin-top: 20px; padding-left: 20px; border-left: 2px solid var(--accent); }
+.why__quote p {
+  font-family: var(--font-display); font-weight: 600;
+  font-size: clamp(1.3rem, 1rem + 1.2vw, 1.9rem); line-height: 1.3; letter-spacing: -0.01em;
+}
+.why__quote footer { margin-top: 16px; color: var(--text-dim); }
+.why__list li { display: flex; gap: 20px; padding: 22px 0; border-bottom: 1px solid var(--border); }
+.why__list li:first-child { padding-top: 0; }
+.why__n { font-family: var(--font-display); font-weight: 700; color: var(--accent-dark); font-size: var(--fs-sm); padding-top: 3px; }
+.why__title { font-size: 1.1rem; margin-bottom: 6px; }
+.why__list p { color: var(--text-muted); font-size: var(--fs-sm); }
+@media (min-width: 992px) { .why { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); } }

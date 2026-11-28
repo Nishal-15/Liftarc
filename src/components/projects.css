@@ -1,0 +1,100 @@
+/* ── Products: clean corporate card grid with filter tabs ───────────── */
+.projects { background: var(--bg); }
+.projects .section-head--split { align-items: flex-end; }
+.projects .section-head--split > div:first-child { max-width: 640px; }
+
+/* Filter tabs */
+.tabs {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  padding: 4px;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+.tab {
+  padding: 9px 16px; border-radius: 999px;
+  font-family: var(--font-display); font-size: var(--fs-sm); font-weight: 600;
+  color: var(--text-muted);
+  transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.tab:hover { color: var(--text); }
+.tab.is-active { background: var(--bg); color: var(--accent-dark); box-shadow: var(--shadow-sm); }
+
+/* Grid */
+.prod-grid {
+  display: grid; gap: clamp(16px, 2vw, 24px);
+  grid-template-columns: 1fr;
+}
+@media (min-width: 640px) { .prod-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 992px) { .prod-grid { grid-template-columns: repeat(3, 1fr); } }
+
+/* Card */
+.prod {
+  display: flex; flex-direction: column; width: 100%; height: 100%;
+  text-align: left;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.45s var(--ease-out), box-shadow 0.45s ease, border-color 0.3s ease;
+}
+.prod:hover, .prod:focus-visible {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--border-accent);
+}
+.prod__media { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; background: var(--bg-3); }
+.prod__media img {
+  width: 100%; height: 100%; object-fit: cover;
+  filter: var(--photo-filter);
+  transition: transform 0.9s var(--ease-out);
+}
+.prod:hover .prod__media img, .prod:focus-visible .prod__media img { transform: scale(1.05); }
+
+.prod__body { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px 20px; flex: 1; }
+.prod__cat { font-size: 0.7rem; }
+.prod__title { font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; line-height: 1.25; color: var(--text); }
+.prod__desc {
+  font-size: var(--fs-sm); color: var(--text-muted); line-height: 1.55;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.prod__more {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 10px;
+  font-family: var(--font-display); font-size: var(--fs-sm); font-weight: 600; color: var(--accent-dark);
+}
+.prod__more svg { transition: transform 0.35s var(--ease-out); }
+.prod:hover .prod__more svg { transform: translateX(4px); }
+
+/* ── Detail dialog ───────────────────────────────────────────────────── */
+.dialog {
+  position: fixed; inset: 0; z-index: 2000;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  overflow-y: auto; overscroll-behavior: contain;
+}
+.dialog--detail { display: grid; place-items: center; padding: 16px; }
+
+.icon-btn {
+  display: grid; place-items: center; flex-shrink: 0;
+  width: 44px; height: 44px; border-radius: 50%;
+  color: var(--text); background: var(--bg);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.2s, color 0.2s;
+}
+.icon-btn:hover { border-color: var(--accent-dark); color: var(--accent-dark); }
+
+.detail {
+  width: min(880px, 100%);
+  background: var(--bg);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: 0 30px 80px rgba(15, 23, 42, 0.3);
+}
+.detail__media { position: relative; aspect-ratio: 16 / 10; background: var(--bg-3); }
+.detail__media img { width: 100%; height: 100%; object-fit: cover; filter: var(--photo-filter); }
+.detail__close { position: absolute; top: 12px; right: 12px; }
+.detail__body { padding: clamp(20px, 4vw, 36px); }
+.detail__title { margin: 8px 0 12px; font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.1rem); }
+.detail__desc { color: var(--text-muted); margin-bottom: 24px; max-width: 60ch; }
