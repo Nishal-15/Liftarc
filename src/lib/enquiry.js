@@ -7,9 +7,8 @@
  *  2. WhatsApp: our Vercel function /api/whatsapp forwards it to the owner's
  *               WhatsApp. Its CallMeBot key stays on the server.
  *
- * Both run in parallel. The enquiry counts as sent if at least one channel
- * delivers it. Keys are set in Vercel → Settings → Environment Variables
- * (see .env.example).
+ * The visitor chooses one channel per send (two buttons on the form).
+ * Keys are set in Vercel → Settings → Environment Variables (see .env.example).
  */
 import { company } from '../data/site';
 
@@ -55,16 +54,9 @@ const sendWhatsApp = async (d) => {
 };
 
 /**
- * Sends to both channels.
- * Returns { email: boolean, whatsapp: boolean } — which channels succeeded.
- * Throws only if neither channel delivered the enquiry.
+ * Sends the enquiry through the channel the visitor picked.
+ * channel: 'email' | 'whatsapp'. Throws if delivery fails.
  */
-export async function sendEnquiry(d) {
-  const [email, whatsapp] = await Promise.allSettled([sendEmail(d), sendWhatsApp(d)]);
-  const result = { email: email.status === 'fulfilled', whatsapp: whatsapp.status === 'fulfilled' };
-  if (!result.email && !result.whatsapp) {
-    const reasons = [email, whatsapp].map((r) => r.reason?.message).filter(Boolean).join('; ');
-    throw new Error(reasons || 'Could not send the enquiry');
-  }
-  return result;
+export function sendEnquiry(d, channel) {
+  return channel === 'whatsapp' ? sendWhatsApp(d) : sendEmail(d);
 }

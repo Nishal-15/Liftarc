@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
-import { Phone, Mail, MapPin, Clock, Send, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+import { Phone, Mail, MapPin, Clock, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import { company, contact, enquiryOptions } from '../data/site';
 import { reveal } from '../lib/utils';
 import { sendEnquiry } from '../lib/enquiry';
@@ -67,6 +67,7 @@ export default function Contact() {
   const [data, setData] = useState(EMPTY);
   const [pdf, setPdf] = useState(true);
   const [status, setStatus] = useState('idle'); // idle | sending | success | error
+  const [channel, setChannel] = useState('email'); // which button was used: email | whatsapp
   const resetTimer = useRef(0);
   useEffect(() => () => window.clearTimeout(resetTimer.current), []);
 
@@ -74,14 +75,17 @@ export default function Contact() {
 
   const whatsappHref = `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(`Hello ${company.name}, I would like a quote.`)}`;
 
-  // Sends straight to our email + WhatsApp, shows success, then clears the form
+  // Sends straight to our email OR WhatsApp (whichever button was pressed),
+  // shows success, then clears the form
   const onSubmit = async (e) => {
     e.preventDefault();
     if (status === 'sending') return;
+    const via = e.nativeEvent.submitter?.value === 'whatsapp' ? 'whatsapp' : 'email';
+    setChannel(via);
     setStatus('sending');
     const sent = { ...data };
     try {
-      await sendEnquiry(sent);
+      await sendEnquiry(sent, via);
       if (pdf) downloadPdf(sent).catch(() => {});
       setStatus('success');
       resetTimer.current = window.setTimeout(() => {
@@ -180,19 +184,35 @@ export default function Contact() {
               <input id="f-botcheck" name="botcheck" tabIndex={-1} autoComplete="off" value={data.botcheck} onChange={set} />
             </div>
 
-            <button
-              type="submit"
-              className="btn btn--primary btn--block form__send"
-              disabled={status === 'sending'}
-              aria-describedby="form-help"
-            >
-              {status === 'sending'
-                ? <><Loader2 size={18} className="spin" aria-hidden="true" /> Sending…</>
-                : <><Send size={18} aria-hidden="true" /> Send enquiry</>}
-            </button>
+            {/* Two ways to send: each goes straight to our team through that channel only */}
+            <div className="form__sends">
+              <button
+                type="submit"
+                name="channel"
+                value="email"
+                className="btn btn--primary form__send"
+                disabled={status === 'sending'}
+                aria-describedby="form-help"
+              >
+                {status === 'sending' && channel === 'email'
+                  ? <><Loader2 size={18} className="spin" aria-hidden="true" /> Sending…</>
+                  : <><Mail size={18} aria-hidden="true" /> Send via Email</>}
+              </button>
+              <button
+                type="submit"
+                name="channel"
+                value="whatsapp"
+                className="btn form__send form__send--wa"
+                disabled={status === 'sending'}
+                aria-describedby="form-help"
+              >
+                {status === 'sending' && channel === 'whatsapp'
+                  ? <><Loader2 size={18} className="spin" aria-hidden="true" /> Sending…</>
+                  : <><WhatsAppIcon size={18} /> Send via WhatsApp</>}
+              </button>
+            </div>
             <p className="form__help" id="form-help">
-              Your enquiry goes straight to our team by email and WhatsApp. Prefer to chat?{' '}
-              <a href={whatsappHref} target="_blank" rel="noopener noreferrer">Message us on WhatsApp</a>.
+              Pick one: your enquiry goes straight to our team by email or WhatsApp.
             </p>
 
             <div aria-live="polite">
@@ -200,8 +220,8 @@ export default function Contact() {
                 <p className="form__status form__status--error">
                   <AlertCircle size={18} aria-hidden="true" />
                   <span>
-                    Sorry, we couldn't send that right now. Your details are still here: please try again,
-                    or reach us on <a href={whatsappHref} target="_blank" rel="noopener noreferrer">WhatsApp</a> or{' '}
+                    Sorry, we couldn't send that by {channel === 'whatsapp' ? 'WhatsApp' : 'email'} right now.
+                    Your details are still here: try the other button, or call us on{' '}
                     <a href={contact.phoneHref}>{contact.phoneDisplay}</a>.
                   </span>
                 </p>
@@ -228,7 +248,9 @@ export default function Contact() {
                     <CheckCircle2 size={44} aria-hidden="true" />
                   </m.span>
                   <p className="form__success-title">Enquiry sent successfully</p>
-                  <p className="form__success-text">Thank you! Our team will get back to you soon.</p>
+                  <p className="form__success-text">
+                    Sent to our {channel === 'whatsapp' ? 'WhatsApp' : 'email'}. Thank you! Our team will get back to you soon.
+                  </p>
                 </m.div>
               )}
             </AnimatePresence>
