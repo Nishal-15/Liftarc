@@ -28,8 +28,7 @@ export const contact = {
   phoneHref: 'tel:+917708084027',
   // TODO(confirm): WhatsApp number. Defaults to the phone number above.
   whatsapp: '917708084027', // digits only, with country code, for wa.me links
-  // TODO(confirm): live site used liftarc@gmail.com; local changes used this one.
-  email: 'liftarcindustries@gmail.com',
+  email: 'liftarc@gmail.com', // confirmed by owner
   // TODO(confirm): live site used 641 014; local changes used 641 407.
   addressLines: ['34P3+C6G, Pothai,', 'Muthalipalayam,', 'Tamil Nadu – 641 407'],
   hours: 'Mon – Sat  ·  9:00 AM – 6:00 PM IST',
