@@ -1,24 +1,45 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <!-- SEO -->
-    <title>Steel Fabrication &amp; Welding in Coimbatore | Lift Arc Industries</title>
-    <meta name="description" content="Lift Arc Industries: steel fabrication and industrial welding in Coimbatore, Tamil Nadu. TIG/MIG welding, structural and sheet metal fabrication, conveyor systems and SPM job work since 2016." />
-    <link rel="canonical" href="https://liftarc.vercel.app/" />
+    <!-- SEO: values come from `seo` in src/data/site.js (filled in at build time) -->
+    <title>%SEO_TITLE%</title>
+    <meta name="description" content="%SEO_DESCRIPTION%" />
+    <link rel="canonical" href="%SITE_URL%" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="theme-color" content="#ffffff" />
+
+    <!-- Local / geographic SEO -->
+    <meta name="geo.region" content="%GEO_REGION%" />
+    <meta name="geo.placename" content="%GEO_PLACE%" />
+    <meta name="geo.position" content="%GEO_POSITION%" />
+    <meta name="ICBM" content="%GEO_ICBM%" />
 
     <!-- Social sharing -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Steel Fabrication &amp; Welding in Coimbatore | Lift Arc Industries" />
-    <meta property="og:description" content="TIG/MIG welding, structural and sheet metal fabrication, conveyor systems and SPM job work from Coimbatore, Tamil Nadu." />
-    <meta property="og:url" content="https://liftarc.vercel.app/" />
-    <meta property="og:image" content="https://liftarc.vercel.app/images/work/3-1400.webp" />
+    <meta property="og:site_name" content="Lift Arc Industries" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:title" content="%SEO_TITLE%" />
+    <meta property="og:description" content="%SEO_DESCRIPTION%" />
+    <meta property="og:url" content="%SITE_URL%" />
+    <meta property="og:image" content="%OG_IMAGE%" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Lift Arc Industries: steel fabrication and welding in Coimbatore" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="%SEO_TITLE%" />
+    <meta name="twitter:description" content="%SEO_DESCRIPTION%" />
+    <meta name="twitter:image" content="%OG_IMAGE%" />
 
-    <link rel="icon" type="image/png" href="/logo.png" />
+    <!-- Icons -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <!-- AI assistants: plain-text summary of the business -->
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-readable summary" />
 
     <!-- Fonts: self-hosted variable fonts (Archivo for headings/labels, Inter for body).
          Two files only, preloaded; @font-face rules are in src/styles/tokens.css -->
@@ -26,35 +47,8 @@
     <link rel="preload" href="/fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" as="image" href="/logo-mark.webp" type="image/webp" />
 
-    <!-- Local business data for search engines. Keep in sync with src/data/site.js -->
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "LocalBusiness",
-        "name": "Lift Arc Industries",
-        "description": "Steel fabrication, industrial welding and custom engineering in Coimbatore, Tamil Nadu.",
-        "url": "https://liftarc.vercel.app/",
-        "logo": "https://liftarc.vercel.app/logo.png",
-        "telephone": "+91-77080-84027",
-        "foundingDate": "2016",
-        "address": {
-          "@type": "PostalAddress",
-          "streetAddress": "34P3+C6G, Pothai, Muthalipalayam",
-          "addressRegion": "Tamil Nadu",
-          "addressCountry": "IN"
-        },
-        "geo": { "@type": "GeoCoordinates", "latitude": 11.05025, "longitude": 77.049222 },
-        "areaServed": "Coimbatore, Tamil Nadu",
-        "openingHours": "Mo-Sa 09:00-18:00"
-      }
-    </script>
   </head>
   <body>
-    <noscript>
-      <p style="padding:24px;color:#f8f9fa;background:#0f172a;font-family:sans-serif">
-        Lift Arc Industries: steel fabrication &amp; welding, Coimbatore. Call +91 77080 84027.
-      </p>
-    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

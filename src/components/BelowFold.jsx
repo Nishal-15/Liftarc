@@ -4,6 +4,7 @@ import Services from './Services';
 import About from './About';
 import Industries from './Industries';
 import Process from './Process';
+import Faq from './Faq';
 import Contact from './Contact';
 
 /**
@@ -30,6 +31,7 @@ export default function BelowFold() {
       <Process />
       <Projects />{/* #products */}
       <Industries />{/* #testimonials */}
+      <Faq />
       <Contact />
     </>
   );

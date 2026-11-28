@@ -103,6 +103,47 @@ async function run() {
   await sharp(trimmed).webp({ quality: 90, alphaQuality: 100 }).toFile(path.join(ROOT, 'public', 'logo-mark.webp'));
   console.log('logo-mark.webp written');
 
+  // Favicons: the logo's tall "L" on a white rounded square
+  const tm = await sharp(trimmed).metadata();
+  const scale = tm.width / 570; // crop box was measured on the 570px-wide mark
+  const letterL = await sharp(trimmed)
+    .extract({ left: Math.round(84 * scale), top: 0, width: Math.round(76 * scale), height: tm.height })
+    .resize({ height: 400, fit: 'inside' })
+    .png()
+    .toBuffer();
+  const tile = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><rect width="512" height="512" rx="96" fill="#ffffff"/></svg>');
+  const icon512 = await sharp(tile).composite([{ input: letterL, gravity: 'center' }]).png().toBuffer();
+  for (const [name, size] of [['favicon-32.png', 32], ['icon-192.png', 192], ['apple-touch-icon.png', 180], ['icon-512.png', 512]]) {
+    await sharp(icon512).resize(size, size).png().toFile(path.join(ROOT, 'public', name));
+  }
+  console.log('favicons written');
+
+  // Social share image (1200x630): logo + headline on white, workshop photo on the right
+  const ogPhoto = await sharp(path.join(SRC, '13.jpeg'))
+    .resize(520, 630, { fit: 'cover', position: 'centre' })
+    .modulate({ brightness: 1.08 })
+    .jpeg()
+    .toBuffer();
+  const ogText = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="680" height="630">
+    <rect width="680" height="630" fill="#ffffff"/>
+    <rect x="64" y="250" width="44" height="5" rx="2" fill="#00A651"/>
+    <text x="64" y="320" font-family="Arial, Helvetica, sans-serif" font-size="54" font-weight="800" fill="#0f172a">Steel fabrication</text>
+    <text x="64" y="384" font-family="Arial, Helvetica, sans-serif" font-size="54" font-weight="800" fill="#0f172a">&amp; welding in</text>
+    <text x="64" y="448" font-family="Arial, Helvetica, sans-serif" font-size="54" font-weight="800" fill="#007bbd">Coimbatore</text>
+    <text x="64" y="512" font-family="Arial, Helvetica, sans-serif" font-size="24" fill="#475569">TIG/MIG welding · Structural · Sheet metal · SPM</text>
+    <text x="64" y="560" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#0f172a">+91 77080 84027 · Since 2016</text>
+  </svg>`);
+  const ogLogo = await sharp(trimmed).resize({ width: 470 }).png().toBuffer();
+  await sharp({ create: { width: 1200, height: 630, channels: 3, background: '#ffffff' } })
+    .composite([
+      { input: ogText, left: 0, top: 0 },
+      { input: ogLogo, left: 58, top: 110 },
+      { input: ogPhoto, left: 680, top: 0 },
+    ])
+    .jpeg({ quality: 86 })
+    .toFile(path.join(ROOT, 'public', 'og-image.jpg'));
+  console.log('og-image.jpg written');
+
   await writeFile(MANIFEST, JSON.stringify(manifest, null, 2));
   console.log(`manifest -> ${path.relative(ROOT, MANIFEST)}`);
 }
