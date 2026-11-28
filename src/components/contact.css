@@ -42,8 +42,12 @@
 .check { display: flex; align-items: center; gap: 10px; font-size: var(--fs-sm); color: var(--text-muted); cursor: pointer; }
 .check input { width: 18px; height: 18px; accent-color: var(--accent-dark); }
 
-/* Send button + helper line */
+/* Two send buttons (email / WhatsApp) + helper line */
+.form__sends { display: grid; gap: 12px; grid-template-columns: 1fr; }
+@media (min-width: 520px) { .form__sends { grid-template-columns: 1fr 1fr; } }
 .form__send { min-height: 54px; font-size: var(--fs-sm); }
+.form__send--wa { background: var(--brand-green); color: #fff; box-shadow: var(--shadow-sm); }
+.form__send--wa:hover { background: #008f46; transform: translateY(-2px); box-shadow: 0 12px 28px rgba(0, 166, 81, 0.25); }
 .form__send:disabled { opacity: 0.75; cursor: progress; transform: none; box-shadow: none; }
 .spin { animation: spin 0.9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
