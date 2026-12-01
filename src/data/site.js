@@ -32,10 +32,10 @@ export const contact = {
   // Confirmed by owner
   addressLines: ['D.No. 1/450/58, Kanavedan Perumal Kovil Road,', 'Muthalipalayam, Arasur,', 'Coimbatore – 641 407, Tamil Nadu'],
   hours: 'Mon – Sat  ·  9:00 AM – 6:00 PM IST',
-  // Factory location 11°03'00.9"N 77°02'57.2"E (same embed as the live site).
-  mapEmbed:
-    'https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d3915.8443905054176!2d77.0466472750426!3d11.050250000000002!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zMTHCsDAzJzAwLjkiTiA3N8KwMDInNTcuMiJF!5e0!3m2!1sen!2sin!4v1715174872658!5m2!1sen!2sin',
-  mapLink: 'https://www.google.com/maps?q=11.050250,77.049222',
+  // Factory location (confirmed by owner): 11.086077, 77.102527.
+  // Simple pin-on-coordinates embed (no API key, no "place info" card to fail).
+  mapEmbed: 'https://maps.google.com/maps?q=11.086077,77.102527&z=16&hl=en&output=embed',
+  mapLink: 'https://www.google.com/maps?q=11.086077,77.102527',
   // Structured address + coordinates for search engines (schema.org / geo tags)
   address: {
     street: 'D.No. 1/450/58, Kanavedan Perumal Kovil Road, Muthalipalayam, Arasur',
@@ -45,7 +45,7 @@ export const contact = {
     postalCode: '641407',
     country: 'IN',
   },
-  geo: { lat: 11.05025, lng: 77.049222 },
+  geo: { lat: 11.086077, lng: 77.102527 },
   openingHours: { days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '09:00', closes: '18:00' },
 };
 
