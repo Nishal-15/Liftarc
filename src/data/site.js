@@ -33,9 +33,12 @@ export const contact = {
   addressLines: ['D.No. 1/450/58, Kanavedan Perumal Kovil Road,', 'Muthalipalayam, Arasur,', 'Coimbatore – 641 407, Tamil Nadu'],
   hours: 'Mon – Sat  ·  9:00 AM – 6:00 PM IST',
   // Factory location (confirmed by owner): 11.086077, 77.102527.
-  // Simple pin-on-coordinates embed (no API key, no "place info" card to fail).
-  mapEmbed: 'https://maps.google.com/maps?q=11.086077,77.102527&z=16&hl=en&output=embed',
-  mapLink: 'https://www.google.com/maps?q=11.086077,77.102527',
+  // Official Google Maps embed for the "LIFTARC INDUSTRIES" business listing
+  // (Google Maps → Share → Embed a map). Shows the business card, not an error.
+  mapEmbed:
+    'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3721.656295033414!2d77.10005347480976!3d11.084556389083614!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba8ff0008aa8699%3A0x2f273f989864d474!2sLIFTARC%20INDUSTRIES!5e1!3m2!1sen!2sus!4v1796123475296!5m2!1sen!2sus',
+  // Owner's Google Maps link (opens when visitors click the address)
+  mapLink: 'https://maps.app.goo.gl/CSxLWEDmiuT4USdz5',
   // Structured address + coordinates for search engines (schema.org / geo tags)
   address: {
     street: 'D.No. 1/450/58, Kanavedan Perumal Kovil Road, Muthalipalayam, Arasur',

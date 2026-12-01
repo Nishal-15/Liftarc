@@ -281,7 +281,7 @@ export default function Contact() {
             title="Lift Arc Industries factory location on Google Maps"
             src={contact.mapEmbed}
             loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
+            referrerPolicy="strict-origin-when-cross-origin"
             allowFullScreen
           />
         </m.div>
