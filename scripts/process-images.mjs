@@ -118,6 +118,17 @@ async function run() {
   }
   console.log('favicons written');
 
+  // PDF watermark: full logo (with tagline), tilted and faded to ~13% opacity
+  const tilted = await sharp(logo)
+    .resize({ width: 1400 })
+    .rotate(-22, { background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  for (let i = 3; i < tilted.data.length; i += 4) tilted.data[i] = Math.round(tilted.data[i] * 0.13);
+  await sharp(tilted.data, { raw: tilted.info }).png({ compressionLevel: 9 }).toFile(path.join(ROOT, 'public', 'pdf-watermark.png'));
+  console.log('pdf-watermark.png written');
+
   // Social share image (1200x630): logo + headline on white, workshop photo on the right
   const ogPhoto = await sharp(path.join(SRC, '13.jpeg'))
     .resize(520, 630, { fit: 'cover', position: 'centre' })

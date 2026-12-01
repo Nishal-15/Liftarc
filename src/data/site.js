@@ -18,6 +18,9 @@ export const company = {
   shortName: 'Lift Arc',
   founded: 2016,
   region: 'Coimbatore, Tamil Nadu, India',
+  // GST number (15 characters, e.g. 33ABCDE1234F1Z5). Shown in Contact + footer
+  // and added to the Google business data once filled in.
+  gstin: '33ALXPR3099J1Z7',
   logo: '/logo-mark.webp', // header/footer logo (tagline removed, made by `npm run images`); full logo: /logo.png
   logoWidth: 570,
   logoHeight: 102,

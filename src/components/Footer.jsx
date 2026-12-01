@@ -42,13 +42,16 @@ export default function Footer() {
             <ul>
               <li><a href={contact.phoneHref}>{contact.phoneDisplay}</a></li>
               <li><a href={`mailto:${contact.email}`}>{contact.email}</a></li>
-              <li className="footer__addr">{contact.addressLines.join(' ')}</li>
+              <li className="footer__addr"><strong>{company.name}</strong><br />{contact.addressLines.join(' ')}</li>
             </ul>
           </div>
         </div>
 
         <div className="footer__bottom">
-          <p>© {new Date().getFullYear()} {company.name}. {company.region}.</p>
+          <p>
+            © {new Date().getFullYear()} {company.name}. {company.region}.
+            {company.gstin && <> · GSTIN: {company.gstin}</>}
+          </p>
         </div>
       </div>
     </footer>
