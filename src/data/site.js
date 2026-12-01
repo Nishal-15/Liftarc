@@ -29,8 +29,8 @@ export const contact = {
   // TODO(confirm): WhatsApp number. Defaults to the phone number above.
   whatsapp: '917708084027', // digits only, with country code, for wa.me links
   email: 'liftarc@gmail.com', // confirmed by owner
-  // TODO(confirm): live site used 641 014; local changes used 641 407.
-  addressLines: ['34P3+C6G, Pothai,', 'Muthalipalayam,', 'Tamil Nadu – 641 407'],
+  // Confirmed by owner
+  addressLines: ['D.No. 1/450/58, Kanavedan Perumal Kovil Road,', 'Muthalipalayam, Arasur,', 'Coimbatore – 641 407, Tamil Nadu'],
   hours: 'Mon – Sat  ·  9:00 AM – 6:00 PM IST',
   // Factory location 11°03'00.9"N 77°02'57.2"E (same embed as the live site).
   mapEmbed:
@@ -38,11 +38,11 @@ export const contact = {
   mapLink: 'https://www.google.com/maps?q=11.050250,77.049222',
   // Structured address + coordinates for search engines (schema.org / geo tags)
   address: {
-    street: '34P3+C6G, Pothai, Muthalipalayam',
+    street: 'D.No. 1/450/58, Kanavedan Perumal Kovil Road, Muthalipalayam, Arasur',
     locality: 'Coimbatore',
     region: 'Tamil Nadu',
     regionCode: 'IN-TN',
-    postalCode: '641407', // TODO(confirm) — same pincode as shown on the site
+    postalCode: '641407',
     country: 'IN',
   },
   geo: { lat: 11.05025, lng: 77.049222 },
@@ -72,7 +72,7 @@ export const faqs = [
   },
   {
     q: 'Where is Lift Arc Industries located?',
-    a: 'Our factory is at 34P3+C6G, Pothai, Muthalipalayam, Coimbatore, Tamil Nadu. We are open Monday to Saturday, 9:00 AM to 6:00 PM IST.',
+    a: 'Our factory is at D.No. 1/450/58, Kanavedan Perumal Kovil Road, Muthalipalayam, Arasur, Coimbatore – 641 407, Tamil Nadu. We are open Monday to Saturday, 9:00 AM to 6:00 PM IST.',
   },
   {
     q: 'Can you fabricate to my own drawing?',
