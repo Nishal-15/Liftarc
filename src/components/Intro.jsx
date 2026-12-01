@@ -25,7 +25,8 @@ const SPARKS = [
  *  3. logo holds with a cyan glow
  *  4. logo zooms through the camera and the site appears
  * Plays on every page load, or once per session (see PLAY_EVERY_VISIT).
- * Has a Skip button and Escape key; never plays under prefers-reduced-motion.
+ * Short (2.7s), so no Skip button; Escape still skips it. Never plays under
+ * prefers-reduced-motion.
  * All animation is CSS transform/opacity.
  */
 export default function Intro() {
@@ -88,9 +89,6 @@ export default function Intro() {
           />
         ))}
       </div>
-      <button type="button" className="intro__skip" onClick={skip}>
-        Skip intro
-      </button>
     </div>
   );
 }
