@@ -40,6 +40,7 @@ function structuredData() {
         telephone: telE164,
         email: contact.email,
         foundingDate: String(company.founded),
+        ...(company.gstin ? { taxID: company.gstin } : {}),
         address: {
           '@type': 'PostalAddress',
           streetAddress: contact.address.street,
@@ -130,10 +131,11 @@ function snapshot() {
 
     <section id="contact"><h2>Contact ${esc(company.name)}</h2>
       <address>
+        <strong>${esc(company.name)}</strong><br>
         ${esc(contact.address.street)}, ${esc(contact.address.locality)}, ${esc(contact.address.region)} ${esc(contact.address.postalCode)}, India<br>
         Phone / WhatsApp: <a href="${contact.phoneHref}">${esc(contact.phoneDisplay)}</a><br>
         Email: <a href="mailto:${esc(contact.email)}">${esc(contact.email)}</a><br>
-        Hours: ${esc(contact.hours.replace(/\s+/g, ' '))}
+        Hours: ${esc(contact.hours.replace(/\s+/g, ' '))}${company.gstin ? `<br>\n        GSTIN: ${esc(company.gstin)}` : ''}
       </address>
     </section>
   </main>
@@ -150,7 +152,7 @@ function llmsTxt() {
 - Phone / WhatsApp: ${contact.phoneDisplay}
 - Email: ${contact.email}
 - Hours: ${contact.hours.replace(/\s+/g, ' ')}
-- Established: ${company.founded}
+- Established: ${company.founded}${company.gstin ? `\n- GSTIN: ${company.gstin}` : ''}
 - Website: ${url('/')}
 
 ## Services

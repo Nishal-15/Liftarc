@@ -1,67 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
-import { Phone, Mail, MapPin, Clock, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+import { Phone, Mail, MapPin, Clock, FileText, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import { company, contact, enquiryOptions } from '../data/site';
 import { reveal } from '../lib/utils';
 import { sendEnquiryEmail, whatsappEnquiryUrl } from '../lib/enquiry';
+import { downloadEnquiryPdf } from '../lib/enquiryPdf';
 import WhatsAppIcon from './WhatsAppIcon';
 import './contact.css';
 
 const EMPTY = { name: '', email: '', phone: '', service: '', message: '', botcheck: '' };
 const RESET_AFTER_MS = 1200; // success message shows, then a fresh empty form returns
 
-/** Builds the PDF copy of the enquiry. jsPDF is loaded only when needed. */
-async function downloadPdf(d) {
-  const { jsPDF } = await import('jspdf');
-  const doc = new jsPDF();
-  doc.setFillColor(15, 23, 42); // --bg
-  doc.rect(0, 0, 210, 45, 'F');
-  doc.setTextColor(255, 255, 255);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(22);
-  doc.text(company.name.toUpperCase(), 20, 28);
-  doc.setFontSize(9);
-  doc.setFont('helvetica', 'normal');
-  doc.text('Steel Fabrication, Welding & Engineering Job Work · Coimbatore', 20, 36);
-  doc.setDrawColor(0, 174, 239); // --accent
-  doc.setLineWidth(1);
-  doc.line(20, 45, 190, 45);
-
-  doc.setTextColor(15, 23, 42);
-  doc.setFontSize(16);
-  doc.setFont('helvetica', 'bold');
-  doc.text('PROJECT ENQUIRY (YOUR COPY)', 20, 58);
-  doc.setFontSize(11);
-  doc.setTextColor(50, 50, 50);
-  const rows = [
-    ['Name', d.name],
-    ['Email', d.email],
-    ['Phone', d.phone || 'N/A'],
-    ['Service', d.service || 'Not specified'],
-    ['Date', new Date().toLocaleDateString('en-IN')],
-  ];
-  let y = 72;
-  rows.forEach(([k, v]) => {
-    doc.setFont('helvetica', 'bold');
-    doc.text(`${k}:`, 20, y);
-    doc.setFont('helvetica', 'normal');
-    doc.text(String(v), 60, y);
-    y += 11;
-  });
-  doc.setFont('helvetica', 'bold');
-  doc.text('Project details:', 20, y + 6);
-  doc.setFont('helvetica', 'normal');
-  doc.text(doc.splitTextToSize(d.message, 170), 20, y + 16);
-
-  const ph = doc.internal.pageSize.height;
-  doc.setFillColor(0, 174, 239);
-  doc.rect(0, ph - 28, 210, 28, 'F');
-  doc.setTextColor(15, 23, 42);
-  doc.setFontSize(8);
-  doc.text('This is a copy of the enquiry you sent us. Our team will get back to you soon.', 20, ph - 14);
-  doc.text(`Contact: ${contact.phoneDisplay} | ${contact.email}`, 20, ph - 8);
-  doc.save(`LiftArc_Enquiry_${(d.name || 'copy').replace(/\s+/g, '_')}.pdf`);
-}
 
 export default function Contact() {
   const [data, setData] = useState(EMPTY);
@@ -77,7 +26,7 @@ export default function Contact() {
 
   // Show the success message, then bring back an empty form
   const finish = (sent) => {
-    if (pdf) downloadPdf(sent).catch(() => {});
+    if (pdf) downloadEnquiryPdf(sent).catch(() => {});
     setStatus('success');
     resetTimer.current = window.setTimeout(() => {
       setData(EMPTY);
@@ -141,10 +90,17 @@ export default function Contact() {
                 <div>
                   <span className="label">Factory</span>
                   <a href={contact.mapLink} target="_blank" rel="noopener noreferrer">
+                    <strong className="contact__line contact__company">{company.name}</strong>
                     {contact.addressLines.map((l) => <span key={l} className="contact__line">{l}</span>)}
                   </a>
                 </div>
               </li>
+              {company.gstin && (
+                <li>
+                  <FileText size={18} aria-hidden="true" />
+                  <div><span className="label">GSTIN</span><span className="contact__gst">{company.gstin}</span></div>
+                </li>
+              )}
               <li>
                 <Clock size={18} aria-hidden="true" />
                 <div><span className="label">Working hours</span><span>{contact.hours}</span></div>
