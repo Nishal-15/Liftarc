@@ -8,23 +8,17 @@
  * ============================================================================
  */
 
-/* Self-hosted variable fonts (SIL Open Font License 1.1), latin subset. */
+/* Self-hosted variable font (SIL Open Font License 1.1), latin subset.
+   Montserrat is used for the whole site: headings, labels and body text. */
 @font-face {
-  font-family: 'Archivo';
-  src: url('/fonts/archivo-var-latin.woff2') format('woff2');
+  font-family: 'Montserrat';
+  src: url('/fonts/montserrat-var-latin.woff2') format('woff2');
   font-weight: 100 900;
   font-display: swap;
 }
-@font-face {
-  font-family: 'Inter';
-  src: url('/fonts/inter-var-latin.woff2') format('woff2');
-  font-weight: 100 900;
-  font-display: swap;
-}
-/* Size-matched fallbacks (measured): text keeps its width while the real
-   fonts load, so nothing re-wraps or shifts when they swap in. */
-@font-face { font-family: 'Archivo Fallback'; src: local('Arial'); size-adjust: 90%; }
-@font-face { font-family: 'Inter Fallback'; src: local('Arial'); size-adjust: 107%; }
+/* Size-matched fallback (measured): text keeps its width while Montserrat
+   loads, so nothing re-wraps or shifts when it swaps in. */
+@font-face { font-family: 'Montserrat Fallback'; src: local('Arial'); size-adjust: 112%; }
 
 :root {
   /* ── Surfaces: clean corporate (light colours from the original site) ── */
@@ -65,9 +59,9 @@
   /* ── Photo treatment (one filter for every project photo) ── */
   --photo-filter: brightness(1.04) contrast(1.04) saturate(1.02);
 
-  /* ── Typography: one sans for headings/labels, one for body ── */
-  --font-display: 'Archivo', 'Archivo Fallback', system-ui, sans-serif;
-  --font-body: 'Inter', 'Inter Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* ── Typography: Montserrat for everything (one font file) ── */
+  --font-display: 'Montserrat', 'Montserrat Fallback', system-ui, sans-serif;
+  --font-body: 'Montserrat', 'Montserrat Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --fs-xs: 0.75rem;     /* labels              */
   --fs-sm: 0.875rem;

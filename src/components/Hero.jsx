@@ -99,8 +99,6 @@ export default function Hero() {
   return (
     <section id="home" ref={ref} className={`hero ${reduce ? 'hero--static' : ''}`} aria-labelledby="hero-title">
       <div className="hero__stage">
-        {/* Light engineering-grid background (CSS only) */}
-        <div className="hero__grid-bg" aria-hidden="true" />
 
         <div className="container hero__grid">
           {/* ── Copy (renders immediately for a fast first paint) ── */}

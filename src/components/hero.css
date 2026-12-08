@@ -11,17 +11,8 @@
 .hero--static { height: auto; }
 .hero--static .hero__stage { position: relative; min-height: 100svh; height: auto; }
 
-/* Light background: soft sky-blue fade + faint engineering grid */
+/* Light background: soft sky-blue fade */
 .hero__stage { background: linear-gradient(180deg, var(--bg-2) 0%, var(--bg) 85%); }
-.hero__grid-bg {
-  position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background-image:
-    linear-gradient(rgba(0, 123, 189, 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 123, 189, 0.07) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse 80% 70% at 70% 45%, #000 30%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 70% 45%, #000 30%, transparent 100%);
-}
 
 .hero__grid {
   position: relative; width: 100%;
