@@ -15,7 +15,7 @@
 /* Form */
 .form {
   position: relative; /* holds the success overlay */
-  display: grid; gap: 20px;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px;
   padding: clamp(20px, 4vw, 40px);
   background: var(--bg);
   border: 1px solid var(--border);
@@ -43,9 +43,9 @@
 .check input { width: 18px; height: 18px; accent-color: var(--accent-dark); }
 
 /* Two send buttons (email / WhatsApp) + helper line */
-.form__sends { display: grid; gap: 12px; grid-template-columns: 1fr; }
-@media (min-width: 520px) { .form__sends { grid-template-columns: 1fr 1fr; } }
-.form__send { min-height: 54px; font-size: var(--fs-sm); }
+/* Side by side when there is room, stacked otherwise (never wider than the form) */
+.form__sends { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+.form__send { min-height: 54px; font-size: var(--fs-sm); white-space: normal; text-align: center; }
 .form__send--wa { background: var(--brand-green); color: #fff; box-shadow: var(--shadow-sm); }
 .form__send--wa:hover { background: #008f46; transform: translateY(-2px); box-shadow: 0 12px 28px rgba(0, 166, 81, 0.25); }
 .form__send:disabled { opacity: 0.75; cursor: progress; transform: none; box-shadow: none; }
@@ -99,3 +99,14 @@
 /* Company name as the first line of the address, GST number */
 .contact__company { color: var(--text); font-family: var(--font-display); font-weight: 700; margin-bottom: 2px; }
 .contact__gst { font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+
+/* Service dropdown: custom chevron, moved in from the right edge */
+.field select {
+  appearance: none; -webkit-appearance: none; -moz-appearance: none;
+  padding-right: 48px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23007bbd' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 18px center;
+  background-size: 16px;
+  cursor: pointer;
+}
